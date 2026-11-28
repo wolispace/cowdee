@@ -295,6 +295,17 @@ export class App {
       if (data.button === 'cancel') {
         // cancel edit and sent 'look'
         data.cmd = 'look';
+      } else if (data.val.startsWith('json:')) {
+        // parse json
+        // loop through objects
+        // save() them
+        const objects = JSON.parse(data.val.substring(5));
+        for(const obj of objects) {
+          obj.id = this.id.new();
+          await this.db.save(obj); 
+        }
+         data.cmd = 'look';
+        return;
       } else {
         data.cmd = this.buildSaveCommand(data);
       }
@@ -307,6 +318,9 @@ export class App {
 "_t to \"code='test%20%5B%24one%5D%20%22two%22%0A%0A%0A' , class='bucket', plural='buckets', qty='1'\""
   */
   buildSaveCommand(data) {
+    if (data.val.statsWith('json:')) {
+
+    }
     let encoded = this.utils.encodeString(data.val);
     const keys = ['extra', 'material', 'class', 'name', 'plural', 'qty', 'lochow', 'movehow'];
     let fields = '';

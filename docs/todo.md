@@ -17,3 +17,4 @@
 [x] 'call' cowmand to execite whats in "" with an otional, delay (how many ticks before executing)
 [ ] CTRL+S = 'Save when in an editor not save html from browser
 [ ] @list management in cowscript
+[ ] bulk object import (when only one player online)

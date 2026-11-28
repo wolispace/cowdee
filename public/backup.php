@@ -3,7 +3,7 @@ require_once "utils.php";
 
 // When hit as a web request: serve all _db json files as a JSON payload
 if (php_sapi_name() !== 'cli') {
-    $files = glob(DB_DIR . '/*' . DB_EXT);
+    $files = glob(DB_DIR . '/*.*');
     $db = [];
     foreach ($files as $file) {
         $db[basename($file)] = json_decode(file_get_contents($file), true);
@@ -31,10 +31,10 @@ mkdir($localDir);
 
 foreach ($db as $filename => $data) {
     print('.');
-    if ($filename === '_context.log') {
-        file_put_contents($localDir . '/' . $filename, $data);
-    } else {
+    if (str_contains($filename, '.json')) {
         file_put_contents($localDir . '/' . $filename, json_encode($data, JSON_PRETTY_PRINT));
+        } else {
+        file_put_contents($localDir . '/' . $filename, $data);
     }
 }
 
