@@ -482,6 +482,8 @@ export class UI {
     const ta = container.querySelector('textarea[class*="testarea_"]');
     if (!ta) return;
 
+    ta.focus();
+
     // Derive storage key from the class name (e.g. testarea_info → textarea_info)
     const match = ta.className.match(/testarea_(\w+)/);
     if (!match) return;
@@ -492,6 +494,28 @@ export class UI {
       this.app.storage?.setItem(`${sizeKey}_h`, h);
     });
     this._textareaResizeObserver.observe(ta);
+    
+    const editForm = container.querySelector('form[class*="info"]');
+    const saveBtn = editForm.querySelector('button[value=save]');
+    editForm.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 's') {
+      e.preventDefault();
+      // trigger your form save here
+      console.log('saving');
+      editForm.requestSubmit();
+    }
+    if (e.key === 'Escape') {
+      // close the form (by looking?)
+      this.focusInput();
+      this.app.sendCommand('look');
+    }
+  });
+  editForm.addEventListener('input', () => {
+    saveBtn.style.display = 'inline';
+  });
+  editForm.addEventListener('submit', () => {
+    saveBtn.style.display = 'none';
+  });
   }
 
   /**

@@ -41,6 +41,8 @@ export class App {
     this.lookManager = new LookManager(this);
     this.markdown = new Markdown();
 
+    this.app = this;
+
     // ui elements with click commands will execute these:
     this.clickCmds = {
       close: () => `look`,
@@ -95,7 +97,7 @@ export class App {
         const el = event.target.closest('.click');
         if (!el) return;
         if (container.matches('#menu')) {
-          this.toggleMenu('close');
+          this.toggleMenu('hide');
         }
         const cmd = this.clickCmds[el.dataset.cmd];
         if (cmd) {
@@ -108,6 +110,15 @@ export class App {
           } else {
             // console.log('click element has no data-cmd', el);
           }
+        }
+      });
+
+      // universal exscape, closes menu, closed edit for or info view and looks around.
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.ui.focusInput();
+          this.sendCommand('look');
+          this.toggleMenu('hide');
         }
       });
 
@@ -293,6 +304,15 @@ export class App {
       await this.sendCommands(cmd);
     } else if (['code', 'info'].includes(data.type)) {
       if (data.button === 'cancel') {
+        // TODO: find a better way of handling an AYS message if closing the form mid-edit
+        // Esc could have been presses, and initially the Save button is reasuringly visible
+        //
+        // const saveBtn = document.querySelector('button[value=save]');
+        // if (getComputedStyle(saveBtn).display === 'none') {
+        //   if (!confirm('You may still be editing. Do you want to close and possibly lose any edits?')) {
+        //     return;
+        //   }
+        // }
         // cancel edit and sent 'look'
         data.cmd = 'look';
       } else if (data.val.startsWith('json:')) {
