@@ -106,6 +106,7 @@ export class UI {
         // auto-scroll top for new look around
         // TODO: only scroll if the current scroll position is at the bottom before appending the content
         info.scrollTop = 0;
+        this.observeTextareaResize(div);
       } else {
         div.innerHTML = context.msg;
         info.appendChild(div);
@@ -467,6 +468,30 @@ export class UI {
       this.splitRatio = splitRatio;
       this.applySplitRatio();
     }
+  }
+
+  /**
+   * Watch for user-driven textarea resize (corner grabber) and persist the size.
+   * Looks for textareas whose class matches testarea_* inside the given element.
+   * @param {HTMLElement} container
+   */
+  observeTextareaResize(container) {
+    if (this._textareaResizeObserver) {
+      this._textareaResizeObserver.disconnect();
+    }
+    const ta = container.querySelector('textarea[class*="testarea_"]');
+    if (!ta) return;
+
+    // Derive storage key from the class name (e.g. testarea_info → textarea_info)
+    const match = ta.className.match(/testarea_(\w+)/);
+    if (!match) return;
+    const sizeKey = `textarea_${match[1]}`;
+
+    this._textareaResizeObserver = new ResizeObserver(() => {
+      const h = Math.round(ta.offsetHeight);
+      this.app.storage?.setItem(`${sizeKey}_h`, h);
+    });
+    this._textareaResizeObserver.observe(ta);
   }
 
   /**

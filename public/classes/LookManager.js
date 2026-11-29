@@ -283,6 +283,14 @@ export class LookManager {
     value = value.replaceAll("\n", "&#10;");
     const material = obj.material ? obj.material.join(' ') : '';
 
+    // Restore previously saved textarea dimensions
+    const sizeKey = `textarea_${type}`;
+    const savedH = this.app.storage?.getItem(`${sizeKey}_h`) || '';
+    let sizeStyle = '';
+    if (savedH) {
+      sizeStyle = ` style="height:${savedH}px"`;
+    }
+
     const fields = {
       'class': 'What class of object is this',
       'name': 'What is this objects specific name',
@@ -303,7 +311,7 @@ export class LookManager {
       <input type="hidden" name="id" value="${obj.id}">
       <div class="editcols">
         <div class="left">
-          <textarea class="infoinput testarea_${type}" name="val" placeholder="What you see when you examine or read this">${value}</textarea>
+          <textarea class="infoinput testarea_${type}" name="val" placeholder="What you see when you examine or read this"${sizeStyle}>${value}</textarea>
           <div class="infogrid">${html}</div>
         </div>
         <div class="right">
