@@ -118,10 +118,17 @@ export class LookManager {
         const foundObj = await this.app.db.getById(found);
         this.app.db.formatObject(foundObj);
         const foundRead = await this.app.db.getInfo(foundObj.id);
-        html += `<fieldset><legend>${foundObj.longname}</legend>${foundRead}</fieldset>`;
+        let title = foundObj.longname;
+        if (foundObj.class === 'cowmand') {
+          title = foundObj.name;
+        }
+        html += `
+        <fieldset><legend>${title}</legend>
+          ${foundRead}
+        </fieldset>`;
       }
     }
-    html = this.app.markdown.render(html);
+    html = this.app.markdown.render(html); 
     html = this.app.ui.makeClickLinks(html);
     this.info = this.wrapInfo(html);
     return this.returnData();
@@ -182,15 +189,12 @@ export class LookManager {
     }
     let updateHtml = '';
     if (obj.updater) {
-      updateHtml = `Updated ${updateDate} by [${obj.updater}]`;
+      updateHtml = `, updated ${updateDate} by [${obj.updater}]`;
     }
 
     return html += `<div class='objStats'>
-<div class='tiny'>Created ${createDate} by [${obj.owner}]<br/>${updateHtml}
-</div>
-<div class='statsButtons'>
-  ${buttonsHtml}
-</div>
+  <div class='tiny'>ID=${obj.id}. Created ${createDate} by [${obj.owner}]${updateHtml}</div>
+  <div class='statsButtons'>${buttonsHtml}</div>
 </div>`;
   }
 

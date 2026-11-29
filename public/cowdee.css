@@ -543,6 +543,7 @@ pre > code {
 .objStats {
   display: flex;
   gap: 1rem;
+  padding: .5rem 0 0 .5rem;
 }
 
 .statsButtons {
