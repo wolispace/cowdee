@@ -758,7 +758,7 @@ export class Cowmands {
       if (!target.link) {
         this.context.msg = `[${this.context.actor}] discovers [${this.context.target}] is not a doorway`;
         await this.app.ui.addMessage(this.context);        
-        console.log(`${this.app.name} target=(${this.context.target}) cant find: $target's link: ${target.link}`)
+       // console.log(`${this.app.name} target=(${this.context.target}) cant find: $target's link: ${target.link}`)
         return;
       }
 

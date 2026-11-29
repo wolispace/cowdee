@@ -63,6 +63,15 @@ export class LookManager {
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
+    if (this.context.ntarget === 'it') {
+      this.context.ntarget = this.context.it;
+    }
+    if (this.app.db.isId(this.context.ntarget)) {
+      const obj = await this.app.db.getById(this.context.ntarget);
+      if (!obj) return 'No object found';
+      this.app.db.formatObject(obj);
+      this.context.ntarget = (obj.name) ? obj.name : obj.class;
+    }
     let html = '';
     for (const color of this.app.ui.colorNames()) {
       html += `<span class='click' data-cmd='paintas' data-id='${context.target}' data-color='${color}' style='color:${color};' title='paint ${context.ntarget} ${color}'>${context.ntarget} </span>`;
