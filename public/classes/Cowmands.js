@@ -261,7 +261,7 @@ export class Cowmands {
       let val = await this.resolveValue(match[3].trim());
       const prop = match[2].toLowerCase();
       // magic words 
-      if (prop === 'color' && val === 'randomcolor') {
+      if (prop === 'color' && val === 'random') {
         // TODO: need a nicer way of doing this
         // maybe things like date and time are defined here
         // map a word to a function 
