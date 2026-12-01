@@ -49,6 +49,10 @@ function get_new_contexts($lastContext)
       continue;
     }
     $data = json_decode(file_get_contents($file), true);
+    if (empty($data)) {
+      print_r("Error reading context file {$file}");  
+      continue;
+    }
     $lastCounter = @file_get_contents(DB_DIR . '/' . ID_COUNTER_FILE);
     if (empty($data['counter']) || $data['counter'] < $lastCounter) {
       $data['counter'] = $lastCounter;

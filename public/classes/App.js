@@ -303,6 +303,7 @@ export class App {
       this.ui.focusInput();
       await this.sendCommands(cmd);
     } else if (['code', 'info'].includes(data.type)) {
+      data.val = data.val.trim();
       if (data.button === 'cancel') {
         // TODO: find a better way of handling an AYS message if closing the form mid-edit
         // Esc could have been presses, and initially the Save button is reasuringly visible
@@ -316,13 +317,17 @@ export class App {
         // cancel edit and sent 'look'
         data.cmd = 'look';
       } else if (data.val.startsWith('json:')) {
-        // parse json
-        // loop through objects
-        // save() them
+        // parse json, loop through objects, save() them
         const objects = JSON.parse(data.val.substring(5));
         for(const obj of objects) {
           obj.id = this.id.new();
-          await this.db.save(obj); 
+          obj.loc = obj.loc ?? this.player.loc;
+          obj.lock = obj.lock ?? 1;
+          obj.owner = obj.owner ?? this.player.id;
+          obj.color = obj.color ?? this.app.ui.randomColor(this.app.utils.random);
+
+          await this.db.save(obj);
+          console.log(`${this.app.name} imported `, obj); 
         }
          data.cmd = 'look';
         return;
