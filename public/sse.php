@@ -14,16 +14,17 @@ flush();
 $endTime = time() + 120;
 $lastContext = $_GET['lastContext'] ?? '0';
 
+sse_event('start', [
+  'title' => APP_TITLE,
+  'version' => APP_VERSION
+]);
+
 while (time() < $endTime) {
   $contexts = get_new_contexts($lastContext);
   if (is_array($contexts) && count($contexts) > 0) {
     $data = [
       'contexts' => $contexts,
-      'players'  =>  getActivePlayers(),
-      'appinfo' => [
-        'apptitle' => APP_TITLE,
-        'version' => APP_VERSION
-      ]
+      'players'  =>  getActivePlayers()
     ];
     sse_event('contexts', $data);
     $last = end($contexts);

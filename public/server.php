@@ -68,11 +68,7 @@ function handleInput($request)
     outputJson([
       'status' => 'ok', 
       'count' => $processed, 
-      'players' => getActivePlayers(),
-      'appinfo' => [
-        'title' => APP_TITLE,
-        'version' => APP_VERSION
-      ]
+      'players' => getActivePlayers()
     ]);
 
   } else if (!empty($request['checkpw'])) {

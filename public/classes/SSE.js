@@ -131,7 +131,8 @@ export class SSE {
         if (data.players) {
           this.app.updateActivePlayers(data.players);
         }
-
+      } else if (event === 'start') {
+        this.app.updateAppInfo(data);
       } else if (event === 'context') {
         // console.log(`${this.app.name} [SSE] received context:`, dataStr, 'lastContext:', this.app.lastContext);
         if (data?.ts) this.app.syncTime(data.ts);
