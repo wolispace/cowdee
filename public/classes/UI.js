@@ -74,7 +74,7 @@ export class UI {
 
     // DEBUG: If the user simply includes 'logoff' in the msg then logoff - make a propper command later
     // TODO: universal force logoff simply needs to check msg and not worry about player id
-    if (context?.msg?.includes('tries to logoff') && context.actor === this.app.player?.id) {
+    if (context?.msg?.includes('logoff') && context.actor === this.app.player?.id) {
       await this.app.player.logoff();
       return;
     }
@@ -233,11 +233,13 @@ export class UI {
 
   async seeThroughDoorway(context, obj) {
     if (!context.top) return '';
+    if (obj?.linkstate < 1) return '';
     let showloc = '';
     const linked = await this.app.db.getById(obj.link);
     if (linked.loc !== obj.id) {
       const newloc = await this.app.db.getById(linked.loc);
-      showloc = ` (through this you can see a ${newloc.class}) `;
+      const through = obj.linkhow || 'through';
+      showloc = ` (${through} this you can see a ${newloc.class}) `;
     }
     return showloc;
   }

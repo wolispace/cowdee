@@ -313,6 +313,7 @@ export class LookManager {
       'qty': 'How many of these are there',
       'movehow': 'How does this move between locations (runs, hops, scampers)',
       'lochow': `How are objects hosted 'in' or 'on' when looking in this`,
+      'linkhow': `How do you get through this to the other side (through, under, over, around)`,
     }
     let html = '';
     for (const [key, value] of Object.entries(fields)) {

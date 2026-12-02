@@ -344,7 +344,7 @@ export class App {
   */
   buildSaveCommand(data) {
     let encoded = this.utils.encodeString(data.val);
-    const keys = ['extra', 'material', 'class', 'name', 'plural', 'qty', 'lochow', 'movehow'];
+    const keys = ['extra', 'material', 'class', 'name', 'plural', 'qty', 'lochow', 'movehow', 'linkhow'];
     let fields = '';
     for (const key of keys) {
       const value = this.utils.encodeString(data[key]);
