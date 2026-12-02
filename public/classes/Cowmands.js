@@ -301,8 +301,8 @@ export class Cowmands {
         // maybe things like date and time are defined here
         // map a word to a function 
         // magic words 
-        if (prop === 'color' && val === 'randomcolor') {
-          val = this.context.randomColor();
+        if (prop === 'color' && value === 'randomcolor') {
+          value = this.context.randomColor();
         }
 
         this.app.db.setObjValue(obj, prop, value);
