@@ -1,5 +1,5 @@
 // handles the splitter UI with scrollable panels top and bottom
-
+import { CodeEditor } from './CodeEditor.js';
 
 export class UI {
   dragging = false;
@@ -481,8 +481,16 @@ export class UI {
     if (this._textareaResizeObserver) {
       this._textareaResizeObserver.disconnect();
     }
+    if (this._codeEditor) {
+      this._codeEditor.destroy();
+      this._codeEditor = null;
+    }
     const ta = container.querySelector('textarea[class*="testarea_"]');
     if (!ta) return;
+
+    if (ta.classList.contains('testarea_code')) {
+      this._codeEditor = new CodeEditor(ta);
+    }
 
     ta.focus();
 

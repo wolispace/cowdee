@@ -535,10 +535,38 @@ pre > code {
 }
 
 .testarea_code {
+  color: transparent;
+  caret-color: limegreen;
+  background: transparent;
+  font-family: monospace;
+  position: relative;
+  z-index: 1;
+  resize: vertical;
+  padding: .4rem .6rem;
+}
+
+.ce-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.ce-hl {
+  position: absolute;
+  inset: 0;
   color: limegreen;
   background: rgba(0, 0, 0, .85);
   font-family: monospace;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  z-index: 0;
 }
+
+.hl-block  { color: #c678dd; font-weight: bold; }
+.hl-kw     { color: #e5c07b; }
+.hl-var    { color: #61afef; }
 
 .objStats {
   display: flex;
