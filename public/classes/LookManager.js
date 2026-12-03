@@ -253,7 +253,7 @@ export class LookManager {
     this.context = context;
     this.sentences = [];
     const obj = await this.app.db.getById(context.target);
-    let val = await this.app.db.getCode(context.target);
+    let val = await this.app.db.getCode(context.target, false);
     if (!val) {
       if (!obj) {
         val = `Opps.. I can't find object ID ${context.target}. Reload. `;

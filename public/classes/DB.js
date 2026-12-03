@@ -187,10 +187,11 @@ export class DB {
  * @param {id} id 
  * @returns {string}
  */
-  async getCode(id) {
+  async getCode(id, includeMaterials = true) {
     const obj = await this.getById(id);
     if (!obj) return '';
     const objCode = await this.getObjCode(id);
+    if (!includeMaterials) return objCode;
     const matCode = await this.getMaterialCode(obj);
     return `${objCode}\n${matCode}`;
   };
@@ -314,7 +315,7 @@ export class DB {
     // console.log(`${this.app.name} findTrigger()`, context);
     if (!context) return;
     if (!context.trigger) return;
-    // console.log(`${this.app.name} findTrigger() context=`, context);
+    console.log(`${this.app.name} findTrigger() context=`, context);
     // found is an object keyed by object ID eg { '_cup': 'blockName' }
     const found = await this.get('trigger', context.trigger);
     if (!found || Object.keys(found).length < 1) return;
