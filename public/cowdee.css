@@ -519,7 +519,7 @@ legend {
 
 pre, code {
   font-size: 1rem;
-  color: limegreen;
+  color: rgb(50, 205, 202);
   background: rgba(0, 0, 0, .85);
   white-space: pre;
   border-radius: .5rem;
@@ -536,7 +536,7 @@ pre > code {
 
 .testarea_code {
   color: transparent;
-  caret-color: limegreen;
+  caret-color: rgb(50, 195, 205);
   background: transparent;
   font-family: monospace;
   position: relative;
@@ -554,7 +554,7 @@ pre > code {
 .ce-hl {
   position: absolute;
   inset: 0;
-  color: limegreen;
+  color: rgb(175 230 243);
   background: rgba(0, 0, 0, .85);
   font-family: monospace;
   pointer-events: none;
@@ -567,6 +567,7 @@ pre > code {
 .hl-block  { color: #c678dd; font-weight: bold; }
 .hl-kw     { color: #e5c07b; }
 .hl-var    { color: #61afef; }
+.hl-str    { color: #6ff1dd; }
 
 .objStats {
   display: flex;
