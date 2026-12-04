@@ -830,7 +830,15 @@ export class Cowmands {
       await this.app.ui.addMessage(data);      
 
     },
-
+    // POINT use the Hint class to show a pinter and optional text
+    point: async (rest) => {
+      const match = rest.match(/^(\S+)(?:\s*,\s*(.+))?$/);
+      if (!match) return;
+      let targetId = await this.resolveValue(match[1].trim()); 
+      let msg = match[2]?.trim();
+      this.app.hint.pointAt(targetId, msg);
+    },
+      
     // FLUSH
     flush: () => {
       this.app.db.flush();

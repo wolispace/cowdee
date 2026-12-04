@@ -453,6 +453,30 @@ menu {
   padding: .2rem;
 }
 
+/* ── Hint overlay ── */
+.hint-arrow {
+  position: fixed;
+  width: 2rem;
+  height: 2rem;
+  pointer-events: none;
+  display: none;
+  z-index: 500;
+}
+
+.hint-bubble {
+  position: fixed;
+  display: none;
+  z-index: 500;
+  background: yellow;
+  color: black;
+  border: 2px solid gold;
+  border-radius: .5rem;
+  padding: .5rem .5rem;
+  max-width: 14rem;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
 .info table td.num {
   text-align: right;
 }
