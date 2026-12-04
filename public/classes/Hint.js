@@ -58,11 +58,15 @@ export class Hint {
 
     if (msg) {
       this._bubble.textContent = msg;
-      const bx = flipX === 1 ? ax + aw : ax - this._bubble.offsetWidth;
-      const by = flipY === 1 ? ay + ah : ay - this._bubble.offsetHeight - 4;
+      this._bubble.style.display = 'block';
+      const bw = this._bubble.offsetWidth;
+      const bh = this._bubble.offsetHeight;
+      const ox = aw * 0.3;
+      const oy = ah * 0.3;
+      const bx = ax + aw - ox - (flipX === -1 ? bw + aw - ox * 2 : 0);
+      const by = ay + ah - oy - (flipY === -1 ? bh + ah - oy * 2 : 0);
       this._bubble.style.left = `${bx}px`;
       this._bubble.style.top = `${by}px`;
-      this._bubble.style.display = 'block';
     }
   }
 
