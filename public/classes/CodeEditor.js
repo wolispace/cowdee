@@ -7,11 +7,12 @@ export class CodeEditor {
  'msg', 'new', 'copy', 'foreach', 'runsub', 'relook', 'list', 'colorpicker', 
  'about', 'examine', 'read', 'code', 'edit', 'find', 'go', 'delete', 'flush', 'hibernate'];
 
- MOREWORDS = ['=', 'like', 'gt', 'lt', 'else', 'then', 'to'];
+ JOINWORDS = ['=', 'like', 'gt', 'lt', 'else', 'then', 'to'];
 
   constructor(textarea) {
     this.textarea = textarea;
-    this.KW_RE = new RegExp(`\\b(${this.KEYWORDS.concat(this.MOREWORDS).join('|')})\\b`, 'g');
+    this.KW_RE = new RegExp(`\\b(${this.KEYWORDS.join('|')})\\b`, 'g');
+    this.JW_RE = new RegExp(`\\b(${this.JOINWORDS.join('|')})\\b`, 'g');
     this._build();
     this._sync();
     this.textarea.addEventListener('input', () => this._sync());
@@ -56,7 +57,7 @@ export class CodeEditor {
   }
 
   highlightVars(escaped) {
-    return escaped.replace(/\$(\w+)/g, '<span class="hl-var">$$$1</span>');
+    return escaped.replace(/\$(\w+(?:'s \w+)*)/g, '<span class="hl-var">$$$1</span>');
   }
 
   highlightLine(escaped) {
@@ -65,7 +66,11 @@ export class CodeEditor {
       if (part[0] === '"') {
         return `<span class="hl-str">${this.highlightVars(part)}</span>`;
       }
-      return this.highlightVars(part.replace(this.KW_RE, '<span class="hl-kw">$1</span>'));
+      return this.highlightVars(
+        part
+          .replace(this.KW_RE, '<span class="hl-kw">$1</span>')
+          .replace(this.JW_RE, '<span class="hl-join">$1</span>')
+      );
     }).join('');
   }
 

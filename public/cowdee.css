@@ -146,7 +146,7 @@ section {
 
 
 section::-webkit-scrollbar {
-  width: 1rem;
+  width: .75rem;
 }
 
 section::-webkit-scrollbar-track {
@@ -554,7 +554,7 @@ pre > code {
 .ce-hl {
   position: absolute;
   inset: 0;
-  color: rgb(175 230 243);
+  color: #a582ec;
   background: rgba(0, 0, 0, .85);
   font-family: monospace;
   pointer-events: none;
@@ -564,10 +564,12 @@ pre > code {
   z-index: 0;
 }
 
-.hl-block  { color: #c678dd; font-weight: bold; }
-.hl-kw     { color: #e5c07b; }
-.hl-var    { color: #61afef; }
-.hl-str    { color: #6ff1dd; }
+.hl-block  { color: #e7b3f7; font-weight: bold; background-color: rgba(251, 82, 192, 0.2); border-radius: .5rem; }
+.hl-kw     { color: #f0c26d; }
+.hl-join   { color: #c69c64; }
+.hl-var    { color: #58b3fe; }
+.hl-str    { color: #adf390; background-color: rgba(255, 255, 255, .05); border-radius: .5rem;
+}
 
 .objStats {
   display: flex;
