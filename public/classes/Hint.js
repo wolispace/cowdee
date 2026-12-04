@@ -13,7 +13,7 @@ export class Hint {
     this._arrow.src = 'images/hint_arrow.svg';
 
     this._bubble = document.createElement('div');
-    this._bubble.className = 'hint-bubble';
+    this._bubble.className = 'hint-bubble buttonize';
 
     document.body.append(this._arrow, this._bubble);
 

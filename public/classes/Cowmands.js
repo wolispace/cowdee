@@ -56,6 +56,10 @@ export class Cowmands {
       const unquote = (bit) => bit.replace(/^["']|["']$/g, '');
       // --- Step 6: Map user input (cmd_text) into the variable slots ---
       let cmdText = this.context.cmd_text || '';
+      // cmdText = "at the portal";
+      cmdText = cmdText.replace(/^(at|towards|to)\s+/gi, ''); // Strip redundant "at "
+      cmdText = cmdText.replace(/^(a|an|the|some)\s+/gi, ''); // Strip leading articles
+
       if (gCount === 1) {
         this.context[varName(getBits[0])] = cmdText;
       } else if (gCount === 2) {
@@ -115,6 +119,7 @@ export class Cowmands {
         this.context.second = this.context.it;
       }
       // --- Step 7: Resolve objects (like perl's get_resolve) ---
+      
       if (this.context.target === 'location') {
         ltarget = this.context.loc;
         const obj = await this.app.db.getById(this.context.loc);
@@ -144,7 +149,9 @@ export class Cowmands {
       // this.context.target = ltarget;
       // this.context.second = lsecond;
 
-      if (this.context.ntarget && !this.app.db.isId(this.context.target)) {
+      // TODO; if target is an html element eg #splitter or .input then skip looking in DB for it
+      const isSelector = (this.context.target.startsWith('#') || this.context.target.startsWith('.'));
+      if (this.context.ntarget && !this.app.db.isId(this.context.target) && !isSelector) {
         if (this.app.db.isId(this.context.ntarget)) {
           this.context.target = this.context.ntarget;
         } else {
@@ -832,11 +839,11 @@ export class Cowmands {
     },
     // POINT use the Hint class to show a pinter and optional text
     point: async (rest) => {
-      const match = rest.match(/^(\S+)(?:\s*,\s*(.+))?$/);
-      if (!match) return;
-      let targetId = await this.resolveValue(match[1].trim()); 
-      let msg = match[2]?.trim();
-      this.app.hint.pointAt(targetId, msg);
+      // const match = rest.match(/^(\S+)(?:\s*,\s*(.+))?$/);
+      // if (!match) return;
+      // let targetId = await this.resolveValue(match[1].trim()); 
+      // let msg = match[2]?.trim();
+      this.app.hint.pointAt(this.context.target, this.context.text);
     },
       
     // FLUSH

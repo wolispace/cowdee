@@ -467,11 +467,11 @@ menu {
   position: fixed;
   display: none;
   z-index: 500;
-  background: yellow;
+  background: #f7d396;
   color: black;
-  border: 2px solid gold;
+  font-weight: bold;
   border-radius: .5rem;
-  padding: .5rem .5rem;
+  padding: .3rem;;
   max-width: 14rem;
   pointer-events: none;
   white-space: pre-wrap;
