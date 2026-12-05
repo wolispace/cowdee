@@ -144,13 +144,7 @@ export class Cowmands {
         const obj = await this.app.db.getById(this.context.actor);
         delete this.context.nsecond;
       }
-      // Restore previous target/second before resolving
-      // TODO: this is probably redundant as we remember last targets as 'it'
-      // this.context.target = ltarget;
-      // this.context.second = lsecond;
-
-      // TODO; if target is an html element eg #splitter or .input then skip looking in DB for it
-      const isSelector = (this.context.target.startsWith('#') || this.context.target.startsWith('.'));
+      const isSelector = this.context?.target?.startsWith('#') ?? false;
       if (this.context.ntarget && !this.app.db.isId(this.context.target) && !isSelector) {
         if (this.app.db.isId(this.context.ntarget)) {
           this.context.target = this.context.ntarget;
@@ -161,7 +155,7 @@ export class Cowmands {
             delete this.context.found;
           } else {
             // more that one possible target so present a list of the user to choose from
-            this.context.clickcmd = this.context.cmd.replace(this.context.ntarget, '{id}');
+            this.context.clickcmd = this.context.clickcmd ?? this.context.firstword;
           }
         }
         // last interacted with target will be the next commands 'it'
@@ -179,7 +173,7 @@ export class Cowmands {
             delete this.context.found;
           } else {
             // more that one possible target so present a list of the user to choose from
-            this.context.clickcmd = this.context.cmd.replace(this.context.nsecond, '{id}');
+            this.context.clickcmd = this.context.clickcmd ?? this.context.firstword;
           }
         }
       }
