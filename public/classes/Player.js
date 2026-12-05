@@ -1,4 +1,6 @@
 // Handles current player info, logging in, updating storage, command history
+import { LookManager } from './LookManager.js';
+
 export class Player {
   id = '';
   name = '';
@@ -350,8 +352,9 @@ export class Player {
    * Silently refresh what the player is seeing without anoucing they look around (do this after editing and returning to a tab etc..)
    */
   async relook() {
-        console.log(`${this.name} silent relook just this player ${this.id} in ${this.loc}...`);
-    const data = await this.app.lookManager.look({ actor: this.id, loc: this.loc, trigger: 'relook' });
+    console.log(`${this.name} silent relook just this player ${this.id} in ${this.loc}...`);
+    const lm = new LookManager(this.app);
+    const data = await lm.look({ actor: this.id, loc: this.loc, trigger: 'relook' });
     await this.app.ui.addMessage(data);
   }
 

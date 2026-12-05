@@ -1,5 +1,6 @@
 // handles the splitter UI with scrollable panels top and bottom
 import { CodeEditor } from './CodeEditor.js';
+import { LookManager } from './LookManager.js';
 
 export class UI {
   dragging = false;
@@ -173,7 +174,8 @@ export class UI {
 
       // replace key words like [about] with about text
       if (context.msg.includes('[about]')) {
-        context.msg = context.msg.replace('[about]', await this.app.lookManager.aboutText());
+        const lm = new LookManager(this.app);
+        context.msg = context.msg.replace('[about]', await lm.aboutText());
       }
       const matches = [...context.msg.matchAll(/\[(\w+)(?:\.(\w+))?\]/g)];
       const defaultProp = context.top ? 'longname' : 'thename';
@@ -263,7 +265,8 @@ export class UI {
     let html = `<p><strong>Distributed COW</strong></p>
     <p>If it all goes terribly wrong, reload your browser.<p>
     <p>type: [read about cow]</p>`;
-    html += await this.app.lookManager.readText({target:'_6'});
+    const lm = new LookManager(this.app);
+    html += await lm.readText({target:'_6'});
     this.app.menu(html);
   }
 

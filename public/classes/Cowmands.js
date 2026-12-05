@@ -1,4 +1,6 @@
 // Cowmands.js – modular command handling
+import { LookManager } from './LookManager.js';
+
 export class Cowmands {
   relWords = 'at|as|to|on|in|near|far from|far away from|away from|under|between|above|around|encompassing|beside|behind|leaning against|next to|through|against|with|by|over|across|facing|leaning|looking|leading|heading|pointing|going|running|to the|north|east|west|south|up|down|from|off';
 
@@ -586,7 +588,8 @@ export class Cowmands {
       if (this.app.player.loc !== loc) return;
       this.context.loc = loc;
       this.context.to = 'loc';
-      const data = await this.app.lookManager.look({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.look({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     // LIST
@@ -594,7 +597,8 @@ export class Cowmands {
       const loc = await this.resolveValue(rest.trim());
       this.context.loc = loc;
       this.context.to = this.context.actor;
-      const data = await this.app.lookManager.list({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.list({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     // COLORPICKER
@@ -604,13 +608,15 @@ export class Cowmands {
       if (this.context.ntarget === 'it') {
         this.context.target = this.app.player.it;
       }
-      const data = await this.app.lookManager.colorpicker({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.colorpicker({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     // ABOUT
     about: async (rest) => {
       if (this.context.actor !== this.app.player.id) return;
-      const data = await this.app.lookManager.about({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.about({ ...this.context });
       this.context.to = this.context.actor;
       await this.app.ui.addMessage(data);
     },
@@ -624,7 +630,8 @@ export class Cowmands {
       }
       this.context.target = obj;
       this.context.to = this.context.actor;
-      const data = await this.app.lookManager.examine({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.examine({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     // READ
@@ -634,7 +641,8 @@ export class Cowmands {
       if (!objId) return;
       this.context.target = objId;
       this.context.to = this.context.actor;
-      const data = await this.app.lookManager.read({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.read({ ...this.context });
       await this.app.ui.addMessage(data);
     },    
     // CODE
@@ -647,7 +655,8 @@ export class Cowmands {
       }
       this.context.target = obj;
       this.context.to = this.context.actor;
-      const data = await this.app.lookManager.code({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.code({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     // EDIT
@@ -659,7 +668,8 @@ export class Cowmands {
       }
       this.context.target = obj;
       this.context.to = this.context.actor;
-      const data = await this.app.lookManager.edit({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.edit({ ...this.context });
       await this.app.ui.addMessage(data);
     },
     find: async (rest) => {
@@ -785,14 +795,15 @@ export class Cowmands {
       }
 
       // tell old location to relook now actor has gone
-      let data = await this.app.lookManager.look({ ...this.context });
+      const lm = new LookManager(this.app);
+      let data = await lm.look({ ...this.context });
       await this.app.ui.addMessage(data);
 
       // build a message saying the actor arrived in the new location via the target's link and tell everyone there to relook
       this.context.loc = obj.loc;
       this.context.msg = `[${this.context.actor}] ${moves.arrives} [${link.id}]`;
       await this.app.ui.addMessage(this.context);
-      data = await this.app.lookManager.look({ ...this.context });
+      data = await lm .look({ ...this.context });
       await this.app.ui.addMessage(data);
 
     },
@@ -827,7 +838,8 @@ export class Cowmands {
 
       // then delete it and trigger a relook
       await this.app.db.remove(target.id);
-      const data = await this.app.lookManager.look({ ...this.context });
+      const lm = new LookManager(this.app);
+      const data = await lm.look({ ...this.context });
       await this.app.ui.addMessage(data);      
 
     },

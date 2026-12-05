@@ -6,7 +6,6 @@ import { UI } from './UI.js';
 import { DB } from './DB.js';
 import { ID } from './ID.js';
 import { Player } from './Player.js';
-import { LookManager } from './LookManager.js';
 import { Context } from './Context.js';
 import { Markdown } from './Markdown.js';
 import { Hint } from './Hint.js';
@@ -39,7 +38,6 @@ export class App {
     this.db = new DB(this); // database - read and write objects
     this.id = new ID(this); // generate unique sequential ids
     this.player = new Player(this);
-    this.lookManager = new LookManager(this);
     this.markdown = new Markdown();
     this.hint = new Hint();
 

@@ -1,4 +1,5 @@
 import { Cowmands } from './Cowmands.js';
+import { LookManager } from './LookManager.js';
 
 export class Context {
   counter = 0; // counter for next IDs
@@ -142,7 +143,8 @@ export class Context {
       console.log(`${this.app.name} we found more that one of these`);
       if (this.actor === this.app.player.id) {
         // present the user with a list of objects
-        const data = await this.app.lookManager.list({ ...this });
+        const lm = new LookManager(this.app);
+        const data = await lm.list({ ...this });
         await this.app.ui.addMessage(data);
         return;
       } else {
