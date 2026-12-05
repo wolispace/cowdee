@@ -497,6 +497,8 @@ export class App {
    * we then schedule any that are still waiting to keep them aligned.
    */
   async refreshTickTimers() {
+    if (this._refreshingTicks) return;
+    this._refreshingTicks = true;
     console.log(`${this.name} Refreshing tick timers, send blank cmd and relook player...`);
     await this.sendCommand('');
     const elapsed = Date.now() - (this._lastHidden ?? Date.now());
@@ -512,6 +514,7 @@ export class App {
       if (!config.timerId) this.scheduleTick(config);
     }
     await this.player.relook();
+    this._refreshingTicks = false;
   }
 
   /**
