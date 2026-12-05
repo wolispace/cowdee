@@ -845,6 +845,10 @@ export class Cowmands {
       this.app.db.flush();
     },
 
+    rem: () => {
+      // do nothing
+    },
+
     // HIBERNATE
     hibernate: async (rest) => {
       // we may want to hibernate other things but by default we 'hibernate players'

@@ -2,6 +2,7 @@
 
 [ ] Close not always closing
 - this appears to be the player losing their location - why? how??
+[ ] multiple lines repeated in both top and bottom when idle
 [x] paint an object sometimes shows it not name
 [x] multiple commands not knowing about it as they are sent before it is set
 [x] active players not showing inon correctly
@@ -15,6 +16,7 @@ edit an object with a material and you see the material code
 [ ] mobile method of opening history
 [ ] truncate old history
 [ ] @list management in cowscript
+[x] enable # remarks in cowscript
 [x] CTRL+S = 'Save when in an editor not save html from browser
 [x] remember spliter position
 [x] 'call' cowmand to execite whats in "" with an otional, delay (how many ticks before executing)

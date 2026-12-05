@@ -124,10 +124,12 @@ export class Context {
     const statements = subContent.split(';');
     for (const statement of statements) {
       const trimmedStatement = statement.trim();
-      if (!trimmedStatement) continue;
-      // if end set then we stop executing any more cowmand statements
+      const lineStart = trimmedStatement.includes('\n') 
+        ? trimmedStatement.substring(trimmedStatement.indexOf('\n') + 1).trim()
+        : trimmedStatement;
+      if (!lineStart) continue;
       if (this.end) return;
-      await this.executeStatement(trimmedStatement);
+      await this.executeStatement(lineStart);
     }
   }
 
