@@ -28,6 +28,7 @@ export class Hint {
    * @param {string} msg     optional hint text
    */
   pointAt(targetId, msg = '') {
+    this.hide();
     let el = document.querySelector(`[data-id="${targetId}"]`);
     if (!el) {
       el = document.querySelector(targetId);
@@ -48,16 +49,23 @@ export class Hint {
     const ah = this._arrow.offsetHeight || 32;
 
     // Place arrow tip near the element centre
-    const ax = flipX === 1 ? cx : cx - aw;
-    const ay = flipY === 1 ? cy : cy - ah;
+    let ax = flipX === 1 ? cx : cx - aw;
+    let ay = flipY === 1 ? cy : cy - ah;
+    //move tip of pointer down below centre of target
+    ay = ay + 8;
+    // off-screen start: opposite quadrant
+    const offX = `${flipX * (window.innerWidth * 0.6)}px`;
+    const offY = `${flipY * (window.innerHeight * 0.6)}px`;
+    const anim = 'hint-slide 0.55s cubic-bezier(0.25,0.46,0.45,0.94) forwards';
+    const resetAnim = (el) => { el.style.animation = 'none'; el.offsetWidth; };
 
-    this._arrow.style.left = `${ax}px`;
-    this._arrow.style.top = `${ay}px`;
-    this._arrow.style.transform = `scale(${flipX}, ${flipY})`;
-    this._arrow.style.display = 'block';
+    resetAnim(this._arrow);
+    this._arrow.style.cssText += `left:${ax}px;top:${ay}px;transform:scale(${flipX},${flipY});display:block;--hx:${offX};--hy:${offY};`;
+    this._arrow.style.animation = anim;
 
     if (msg) {
-      this._bubble.textContent = msg;
+      msg = msg.replace(/\\n/g, '<br>');
+      this._bubble.innerHTML = msg;
       this._bubble.style.display = 'block';
       const bw = this._bubble.offsetWidth;
       const bh = this._bubble.offsetHeight;
@@ -65,8 +73,9 @@ export class Hint {
       const oy = ah * 0.3;
       const bx = ax + aw - ox - (flipX === -1 ? bw + aw - ox * 2 : 0);
       const by = ay + ah - oy - (flipY === -1 ? bh + ah - oy * 2 : 0);
-      this._bubble.style.left = `${bx}px`;
-      this._bubble.style.top = `${by}px`;
+      resetAnim(this._bubble);
+      this._bubble.style.cssText += `left:${bx}px;top:${by}px;--hx:${offX};--hy:${offY};`;
+      this._bubble.style.animation = anim;
     }
   }
 

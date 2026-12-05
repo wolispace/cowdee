@@ -454,6 +454,15 @@ menu {
 }
 
 /* ── Hint overlay ── */
+@keyframes hint-slide {
+  0%   { translate: var(--hx) var(--hy); }
+  50%  { translate: 0px 0px; }
+  65%  { translate: calc(var(--hx) * 0.03) calc(var(--hy) * 0.03); }
+  80%  { translate: 0px 0px; }
+  90%  { translate: calc(var(--hx) * 0.01) calc(var(--hy) * 0.01); }
+  100% { translate: 0px 0px; }
+}
+
 .hint-arrow {
   position: fixed;
   width: 2rem;
@@ -461,6 +470,7 @@ menu {
   pointer-events: none;
   display: none;
   z-index: 500;
+
 }
 
 .hint-bubble {
@@ -475,6 +485,7 @@ menu {
   max-width: 14rem;
   pointer-events: none;
   white-space: pre-wrap;
+    box-shadow: .2rem .2rem 1rem black;
 }
 
 .info table td.num {
