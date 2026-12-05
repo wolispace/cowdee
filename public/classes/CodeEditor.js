@@ -77,7 +77,10 @@ export class CodeEditor {
   highlight(text) {
     return text.split('\n').map(line => {
       const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      if (/^##.+:/.test(line)) return `<span class="hl-block">${escaped}</span>`;
+      const blockMatch = escaped.match(/^(##[^\s:]+:)(.*)$/);
+      if (blockMatch) {
+        return `<span class="hl-block">${blockMatch[1]}</span>${this.highlightLine(blockMatch[2])}`;
+      }
       return this.highlightLine(escaped);
     }).join('\n') + '\n'; // trailing newline keeps caret aligned on last line
   }
