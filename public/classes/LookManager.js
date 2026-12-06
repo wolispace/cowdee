@@ -214,7 +214,7 @@ export class LookManager {
     }
 
     return html += `<div class='objStats'>
-  <div class='tiny'>ID=${obj.id}. Created ${createDate} by [${obj.owner}]${updateHtml}</div>
+  <div class='tiny'><a href="?id=${obj.id}" title="Direct link to read this">ID=${obj.id}</a>. Created ${createDate} by [${obj.owner}]${updateHtml}</div>
   <div class='statsButtons'>${buttonsHtml}</div>
 </div>`;
   }
