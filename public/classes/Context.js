@@ -108,7 +108,12 @@ export class Context {
       if (colonIndex !== -1) {
         const subName = block.substring(0, colonIndex).trim();
         const subContent = block.substring(colonIndex + 1).trim();
-        this.subs[subName] = subContent;
+        if (this.subs[subName]) {
+          // combine block of the same name eg ##tick: from multiple materials
+          this.subs[subName] = `${this.subs[subName]}\n${subContent}`;
+        } else {
+          this.subs[subName] = subContent;
+        }
       }
     }
   }
