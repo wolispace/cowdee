@@ -103,6 +103,8 @@ export class LookManager {
     html = this.app.ui.makeClickLinks(html);
     const stats = await this.addStats('', obj);
 
+    html += this.readFooter(obj);
+
     this.info = this.wrapInfo(html) + stats;
     return this.returnData();
   }
@@ -119,8 +121,11 @@ export class LookManager {
     this.sentences = [];
     const obj = await this.app.db.getById(this.context.target);
     let html = await this.app.db.getInfo(context.target);
-    this.found = await this.app.db.findInLoc(obj.id);
-    if (this.found) {
+    // only allowed to read inside some classes of object
+    if(['book','newspaper','magazine','material box'].includes(obj.class)) {
+      this.found = await this.app.db.findInLoc(obj.id);
+    }
+    if (this.found.length > 0) {
       await this.app.db.preLoad('id', this.found);
       await this.app.db.preLoad('info', this.found);
       for (const found of this.found) {
@@ -134,13 +139,19 @@ export class LookManager {
         html += `
         <fieldset><legend>${title}</legend>
           ${foundRead}
+          ${this.readFooter(foundObj)}
         </fieldset>`;
       }
     }
+    html += this.readFooter(obj);
     html = this.app.markdown.render(html); 
     html = this.app.ui.makeClickLinks(html);
     this.info = this.wrapInfo(html);
     return this.returnData();
+  }
+
+  readFooter (obj) {
+    return `<div class="readfooter"><span class="click" title="Examine ${obj.longname} ${obj.id}" data-cmd="examine" data-id="${obj.id}">${obj.id}</span></div>`;
   }
 
   /**
@@ -176,7 +187,8 @@ export class LookManager {
    * @returns {string}
    */
   wrapInfo(html) {
-    return `<div class='info'>${html}</div><div class="click buttonize click-close" data-cmd="close">X</div>`;
+    return `<div class='info'>${html}</div>
+    <div class="click buttonize click-close" data-cmd="close">X</div>`;
   }
 
   /**
@@ -325,7 +337,7 @@ export class LookManager {
       <input type="hidden" name="id" value="${obj.id}">
       <div class="editcols">
         <div class="left">
-          <textarea class="infoinput testarea_${type}" name="val" placeholder="What you see when you examine or read this"${sizeStyle}>${value}</textarea>
+          <textarea class="infoinput testarea_${type}" name="val" placeholder="What players see when they read this"${sizeStyle}>${value}</textarea>
           <div class="infogrid">${html}</div>
         </div>
         <div class="right">

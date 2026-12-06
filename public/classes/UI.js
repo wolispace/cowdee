@@ -210,7 +210,7 @@ export class UI {
     if (obj.extra) val = `${val} ${obj.extra.trim()}`;
     if (format !== 'html') return val;
 
-    let cmd = 'examine', hint = 'Examine';
+    let cmd = 'read', hint = 'Read';
     let showloc = '';
     if (obj.link) {
       cmd = 'doorway'; hint = 'Go';

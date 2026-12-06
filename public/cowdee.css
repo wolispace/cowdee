@@ -397,6 +397,7 @@ menu {
 }
 
 .info {
+  position: relative;
   padding: 1rem 2rem 1rem .5rem;
   border: 3px solid black;
   border-radius: .5rem;
@@ -544,12 +545,22 @@ fieldset {
   border-radius: 0.35rem;
   border-color: rgba(255, 255, 255, .15);
   box-shadow: .2rem .2rem .2rem black;
+  position: relative;
+  padding-bottom: 1.2em; /* leave room for footer */
 }
 
 legend {
   font-size: 1.25rem;
   font-weight: bold;
   text-shadow: .2rem .2rem .2rem black;
+}
+
+.readfooter {
+  position: absolute;
+  right: 0.1rem;
+  bottom: -0.4rem;
+  font-size: 0.65rem;
+  opacity: .5;
 }
 
 pre, code {

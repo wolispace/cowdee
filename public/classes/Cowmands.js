@@ -360,7 +360,7 @@ export class Cowmands {
       this.context.trigger = match[1];
       const template = this.app.utils.decodeString(this.app.utils.trimQuotes(match[2].trim()));
       // what the click command will be
-      this.context.cmd = 'examine';
+      this.context.cmd = 'read';
       this.context.msg = this.expandTemplate(template);
       delete this.context.to;
       await this.app.ui.addMessage(this.context);
