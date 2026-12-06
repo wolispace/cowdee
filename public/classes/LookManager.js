@@ -315,19 +315,8 @@ export class LookManager {
       sizeStyle = ` style="height:${savedH}px"`;
     }
 
-    const fields = {
-      'class': 'What class of object is this',
-      'name': 'What is this objects specific name',
-      'plural': 'The class when we have more than one',
-      'material': 'What materials is this made of (space seperated words)',
-      'extra': 'Extra text after its name when looking',
-      'qty': 'How many of these are there',
-      'movehow': 'How does this move between locations (runs, hops, scampers)',
-      'lochow': `How are objects hosted 'in' or 'on' when looking in this`,
-      'linkhow': `How do you get through this to the other side (through, under, over, around)`,
-    }
     let html = '';
-    for (const [key, value] of Object.entries(fields)) {
+    for (const [key, value] of Object.entries(this.app.editFields)) {
       const fieldVal = Array.isArray(obj[key]) ? obj[key].join(' ') : (obj[key] ?? '');
       html += `<label class="infolabel">${key}</label>
       <input class="infoinput" type="text" name="${key}" value="${fieldVal}" placeholder="${value}" title="${value}" />`

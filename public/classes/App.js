@@ -21,6 +21,19 @@ export class App {
   activePlayers = new Set();
   activeLocations = new Set();
   isSubmitting = false;
+  editFields = {
+    'class': 'What class of object is this',
+    'name': 'What is this objects specific name',
+    'plural': 'The class when we have more than one',
+    'qty': 'How many of these are there',
+    'color': 'What color (any valid css color)',
+    'extra': 'Extra text after its name when looking',
+    'material': 'What materials is this made of (space seperated words)',
+    'movehow': 'How does this move between locations (runs, hops, scampers)',
+    'lochow': `How are objects hosted 'in' or 'on' when looking in this`,
+    'linkhow': `How do you get through this to the other side (through, under, over, around)`,
+    'link': `What object is this linked too as a doorway`,
+  };
 
   constructor(options = {}) {
     this.window = (typeof window !== "undefined");
@@ -171,6 +184,7 @@ export class App {
    * @param {object} data 
    */
   async sendCommand(data) {
+    this.app.player.editing = false;
     if (typeof data === 'string') {
       data = { cmd: data };
     }
@@ -344,7 +358,7 @@ export class App {
   */
   buildSaveCommand(data) {
     let encoded = this.utils.encodeString(data.val);
-    const keys = ['extra', 'material', 'class', 'name', 'plural', 'qty', 'lochow', 'movehow', 'linkhow'];
+    const keys = Object.keys(this.editFields);
     let fields = '';
     for (const key of keys) {
       const value = this.utils.encodeString(data[key]);
