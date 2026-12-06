@@ -33,6 +33,7 @@ export class UI {
     this.initDialog();
     this.initHistory();
     this.initSplitter();
+    this.initViewport();
 
     this.bottom.style.flex = '1 1 0';
     this.bottom.style.minHeight = '0';
@@ -45,6 +46,22 @@ export class UI {
     window.addEventListener('focus', () => {
       document.title = document.title.replace(/\*$/, '');
     });
+  }
+
+  /**
+   * Sync CSS --vv-top and --vv-height with window.visualViewport so iOS Safari
+   * resizes the layout when the virtual keyboard opens.
+   */
+  initViewport() {
+    if (!window.visualViewport) return;
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      document.documentElement.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+      document.documentElement.style.setProperty('--vv-height', `${vv.height}px`);
+    };
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+    syncViewport();
   }
 
   async addMessage(context) {
