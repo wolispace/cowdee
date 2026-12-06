@@ -294,7 +294,6 @@ export class LookManager {
   wrapEditForm(type, obj, value) {
 
     value = value.replaceAll("\n", "&#10;");
-    const material = obj.material ? obj.material.join(' ') : '';
 
     // Restore previously saved textarea dimensions
     const sizeKey = `textarea_${type}`;
@@ -317,8 +316,9 @@ export class LookManager {
     }
     let html = '';
     for (const [key, value] of Object.entries(fields)) {
+      const fieldVal = Array.isArray(obj[key]) ? obj[key].join(' ') : (obj[key] ?? '');
       html += `<label class="infolabel">${key}</label>
-      <input class="infoinput" type="text" name="${key}" value="${obj[key] ?? ''}" placeholder="${value}" title="${value}" />`
+      <input class="infoinput" type="text" name="${key}" value="${fieldVal}" placeholder="${value}" title="${value}" />`
     }
     return `<form class='info'>
       <input type="hidden" name="type" value="${type}">

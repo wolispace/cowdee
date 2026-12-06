@@ -387,6 +387,9 @@ export class DB {
    * @param {string} val 
    */
   setObjValue(obj, prop, val) {
+    if (this.arrayProps.includes(prop)) {
+      val = val.replace(/,/g, ' ');
+    }
     if (!['code', 'info', 'pw'].includes(prop)) {
       val = this.app.utils.sanitiseWords(val);
     }
@@ -396,7 +399,7 @@ export class DB {
     }
 
     if (this.arrayProps.includes(prop)) {
-      obj[prop] = val.split(' ').map(s => s.trim());
+      obj[prop] = val.split(/\s+/).filter(Boolean);
     } else {
       obj[prop] = val;
     }
