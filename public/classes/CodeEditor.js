@@ -13,6 +13,7 @@ export class CodeEditor {
     this.textarea = textarea;
     this.KW_RE = new RegExp(`\\b(${this.KEYWORDS.join('|')})\\b`, 'g');
     this.JW_RE = new RegExp(`\\b(${this.JOINWORDS.join('|')})\\b`, 'g');
+    this.REM_RE = /^(rem [^;]*)(;?)|(#(?!#).*)/;
     this._build();
     this._sync();
     this.textarea.addEventListener('input', () => this._sync());
@@ -68,6 +69,7 @@ export class CodeEditor {
       }
       return this.highlightVars(
         part
+          .replace(/\bif (target|second) of\b/g, '<span class="hl-kw2">if $1 of</span>')
           .replace(this.KW_RE, '<span class="hl-kw">$1</span>')
           .replace(this.JW_RE, '<span class="hl-join">$1</span>')
       );
@@ -81,6 +83,8 @@ export class CodeEditor {
       if (blockMatch) {
         return `<span class="hl-block">${blockMatch[1]}</span>${this.highlightLine(blockMatch[2])}`;
       }
+      const remMatch = escaped.match(this.REM_RE);
+      if (remMatch) return `<span class="hl-rem">${escaped}</span>`;
       return this.highlightLine(escaped);
     }).join('\n') + '\n'; // trailing newline keeps caret aligned on last line
   }
