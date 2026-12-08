@@ -546,6 +546,7 @@ export class UI {
       editForm.requestSubmit();
     }
     if (e.key === 'Escape') {
+      e.stopPropagation();
       // close the form (by looking?)
       if (this.focusInput()) {
         this.app.player.editing = false;
