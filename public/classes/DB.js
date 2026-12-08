@@ -315,7 +315,7 @@ export class DB {
     // console.log(`${this.app.name} findTrigger()`, context);
     if (!context) return;
     if (!context.trigger) return;
-    console.log(`${this.app.name} findTrigger() context=`, context);
+    // console.log(`${this.app.name} findTrigger() context=`, context);
     // found is an object keyed by object ID eg { '_cup': 'blockName' }
     const found = await this.get('trigger', context.trigger);
     if (!found || Object.keys(found).length < 1) return;

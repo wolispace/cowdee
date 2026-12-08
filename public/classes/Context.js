@@ -44,7 +44,7 @@ export class Context {
       await this.app.ui.addMessage(this);
       return;
     }
-    // same player then remember the last 'it'
+    // same player who sent the context has recieved it
     if (this.actor === this.app.player.id && this.app.player.id) {
       this.app.player.it = this.it;
     }

@@ -228,18 +228,21 @@ export class Player {
       const colornames = this.app.ui.colorNames();
       const randomcolor = colornames[context.random(colornames.length)];
       obj.class = 'bunny';
+      obj.bot = 1;
       obj.color = randomcolor;
       obj.movehow = 'hops';
-      obj.material = 'roamer',
+      obj.material = 'roamer transcient',
       obj.info = `Im a roaming temporary bunny`      
       // remember the second param as the object the bot is reading
       this.botTarget = parts[1];
+      this.bot = obj.bot;
+      this.remember = false;
     }
 
     await this.app.db.save(obj);
 
     // if this browser has not current player it becomes this player
-    if (this.id === '' && this.name === obj.name) {
+    if ((this.id === '' && this.name === obj.name) || obj.bot === 1) {
       this.id = obj.id;
       this.loc = obj.loc;
       this.app.name = obj.id;

@@ -2,7 +2,7 @@
 // ini_set('zlib.output_compression', '1');
 // require_once "utils.php";
 define('APP_NAME', 'cowdee'); // name for cow
-define('APP_TITLE', 'Dirstibuted COW'); // long name for cow
+define('APP_TITLE', 'COW - Distributed'); // long name for cow
 define('APP_VERSION', '1.1.12'); // the version
 
 define('CONTEXT_DIR', '_contexts'); // folder for context files relative to public

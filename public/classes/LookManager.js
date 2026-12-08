@@ -21,6 +21,10 @@ export class LookManager {
    */
   async list(context) {
     this.info = null;
+    if (this.app.player.editing) {
+      console.log('player editing');
+      return;
+    }
     this.app.player.editing = true;
     this.context = context;
     const loc = await this.app.db.getById(this.context.loc);
@@ -60,6 +64,10 @@ export class LookManager {
    * @param {Context} context 
    */
   async colorpicker(context) {
+    if (this.app.player.editing) {
+      console.log('player editing');
+      return;
+    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
@@ -86,6 +94,10 @@ export class LookManager {
  * @param {Context} context 
  */
   async examine(context) {
+    if (this.app.player.editing) {
+      console.log('player editing');
+      return;
+    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
@@ -116,6 +128,10 @@ export class LookManager {
    * @returns {object}
    */
   async read(context) {
+    if (this.app.player.editing) {
+      console.log('player editing');
+      return;
+    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
@@ -214,7 +230,7 @@ export class LookManager {
     }
 
     return html += `<div class='objStats'>
-  <div class='tiny'><a href="?id=${obj.id}" title="Direct link to read this">ID=${obj.id}</a>. Created ${createDate} by [${obj.owner}]${updateHtml}</div>
+  <div class='tiny'><a href="?${obj.id}" title="Direct link to read this">ID=${obj.id}</a>. Created ${createDate} by [${obj.owner}]${updateHtml}</div>
   <div class='statsButtons'>${buttonsHtml}</div>
 </div>`;
   }

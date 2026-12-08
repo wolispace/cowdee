@@ -98,6 +98,8 @@ export class App {
           await this.handleForm(data);
         } finally {
           this.isSubmitting = false;
+          this.app.ui.formDirty = false;
+          this.app.player.editing = false;
         }
       });
 
@@ -129,6 +131,8 @@ export class App {
       // universal exscape, closes menu, closed edit for or info view and looks around.
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          this.app.ui.formDirty = false;
+          this.app.player.editing = false;
           this.ui.focusInput();
           this.sendCommand('look');
           this.toggleMenu('hide');
@@ -184,7 +188,6 @@ export class App {
    * @param {object} data 
    */
   async sendCommand(data) {
-    this.app.player.editing = false;
     if (typeof data === 'string') {
       data = { cmd: data };
     }

@@ -104,6 +104,7 @@ export class UI {
         this.messages.push(context.msg);
         if (context.top) {
           if (this.app.player.editing) return;
+          console.log('${this.app.name} Updating top as we are not editing ', this.app.player);
           this.topView = context.msg;
         }
       }
@@ -140,7 +141,16 @@ export class UI {
    * Focus the cmd input, blank it and flag we are nolonger editing
    */
   focusInput() {
+    if (this.app.ui.formDirty) {
+      if (confirm('You are still editing. Do you want to save?')) {
+        const saveBtn = document.querySelector('form button[value=save]');
+        saveBtn.click();
+      } else {
+        return;
+      }
+    }
     this.app.player.editing = false;
+    console.log(`${this.app.name} --- focusInput nolonger editing`, this.app.player);
     this.cmdInput.value = '';
     this.cmdInput.focus();
   }
@@ -542,9 +552,11 @@ export class UI {
   });
   editForm.addEventListener('input', () => {
     saveBtn.style.display = 'inline';
+    this.formDirty = true;
   });
   editForm.addEventListener('submit', () => {
     saveBtn.style.display = 'none';
+    this.formDirty = false;
   });
   }
 
