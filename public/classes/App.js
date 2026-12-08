@@ -131,10 +131,10 @@ export class App {
       // universal exscape, closes menu, closed edit for or info view and looks around.
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          this.app.ui.formDirty = false;
-          this.app.player.editing = false;
-          this.ui.focusInput();
-          this.sendCommand('look');
+          if (this.ui.focusInput()) {
+            this.app.player.editing = false;
+            this.sendCommand('look');
+          }
           this.toggleMenu('hide');
         }
       });

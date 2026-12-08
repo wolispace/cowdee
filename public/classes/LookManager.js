@@ -21,10 +21,6 @@ export class LookManager {
    */
   async list(context) {
     this.info = null;
-    if (this.app.player.editing) {
-      console.log('player editing');
-      return;
-    }
     this.app.player.editing = true;
     this.context = context;
     const loc = await this.app.db.getById(this.context.loc);
@@ -64,10 +60,6 @@ export class LookManager {
    * @param {Context} context 
    */
   async colorpicker(context) {
-    if (this.app.player.editing) {
-      console.log('player editing');
-      return;
-    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
@@ -94,10 +86,6 @@ export class LookManager {
  * @param {Context} context 
  */
   async examine(context) {
-    if (this.app.player.editing) {
-      console.log('player editing');
-      return;
-    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];

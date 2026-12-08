@@ -119,6 +119,7 @@ export class UI {
       const section = context.top ? '#top' : '#bottom';
       const info = document.querySelector(section);
       if (context.top) {
+        if (this.app.player.editing) return;
         // this.app.player.validateLocation();
         div.innerHTML = context.msg;
         info.replaceChildren(div);
@@ -138,7 +139,7 @@ export class UI {
   }
 
   /**
-   * Focus the cmd input, blank it and flag we are nolonger editing
+   * Focus the cmd input and blank it. Returns false if the user cancelled leaving a dirty form.
    */
   focusInput() {
     if (this.app.ui.formDirty) {
@@ -146,13 +147,12 @@ export class UI {
         const saveBtn = document.querySelector('form button[value=save]');
         saveBtn.click();
       } else {
-        return;
+        return false;
       }
     }
-    this.app.player.editing = false;
-    console.log(`${this.app.name} --- focusInput nolonger editing`, this.app.player);
     this.cmdInput.value = '';
     this.cmdInput.focus();
+    return true;
   }
 
   /**
@@ -546,8 +546,10 @@ export class UI {
     }
     if (e.key === 'Escape') {
       // close the form (by looking?)
-      this.focusInput();
-      this.app.sendCommand('look');
+      if (this.focusInput()) {
+        this.app.player.editing = false;
+        this.app.sendCommand('look');
+      }
     }
   });
   editForm.addEventListener('input', () => {
