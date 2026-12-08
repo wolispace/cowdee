@@ -28,6 +28,10 @@ export class SSE {
     // console.log('[SSEweb] connecting ',this.app.name, urlString);
     this.sse = new EventSource(urlString);
 
+    this.sse.addEventListener('start', async (event) => {
+      await this.handleMessage('start', event.data);
+    });
+
     this.sse.addEventListener('contexts', async (event) => {
       await this.handleMessage('contexts', event.data);
     });
