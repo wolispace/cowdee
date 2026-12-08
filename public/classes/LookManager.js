@@ -116,10 +116,6 @@ export class LookManager {
    * @returns {object}
    */
   async read(context) {
-    if (this.app.player.editing) {
-      console.log('player editing');
-      return;
-    }
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
@@ -349,10 +345,16 @@ export class LookManager {
    */
   async look(context) {
     this.info = null;
-    // unless the user send the command, dont generate a look msg for the top panel
-    if (this.app.player.editing) {
+    if (this.app.ui?.formDirty) {
+      return;
+    }
+    // Ignore look/relook from other players while this player is reading/editing
+    if (this.app.player.editing && context.actor !== this.app.player?.id) {
       console.log('player editing');
       return;
+    }
+    if (context.actor === this.app.player?.id) {
+      this.app.player.editing = false;
     }
     this.seen = new Set();
     this.groups = new SetMap();

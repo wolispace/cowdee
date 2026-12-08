@@ -103,8 +103,8 @@ export class UI {
       if (context.msg) {
         this.messages.push(context.msg);
         if (context.top) {
-          if (this.app.player.editing) return;
-          console.log('${this.app.name} Updating top as we are not editing ', this.app.player);
+          if (this.formDirty) return;
+          if (this.app.player.editing && context.actor !== this.app.player?.id) return;
           this.topView = context.msg;
         }
       }
@@ -119,7 +119,8 @@ export class UI {
       const section = context.top ? '#top' : '#bottom';
       const info = document.querySelector(section);
       if (context.top) {
-        if (this.app.player.editing) return;
+        if (this.formDirty) return;
+        if (this.app.player.editing && context.actor !== this.app.player?.id) return;
         // this.app.player.validateLocation();
         div.innerHTML = context.msg;
         info.replaceChildren(div);
