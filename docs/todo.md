@@ -2,6 +2,8 @@
 
 [ ] Close not always closing
 - this appears to be the player losing their location - why? how??
+[x] 'it' is not always set: click to read something and it does not appear to be set.
+
 
 # Features to add
 [ ] turn off an object should remove it from triggers and ticks

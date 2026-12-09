@@ -160,10 +160,6 @@ export class Cowmands {
             this.context.clickcmd = this.context.clickcmd ?? this.context.firstword;
           }
         }
-        // last interacted with target will be the next commands 'it'
-        if (this.context.actor === this.app.player.id) {
-          this.app.player.it = this.context.target;
-        }
       }
       if (this.context.nsecond && !this.app.db.isId(this.context.second)) {
         if (this.app.db.isId(this.context.nsecond)) {
@@ -178,6 +174,10 @@ export class Cowmands {
             this.context.clickcmd = this.context.clickcmd ?? this.context.firstword;
           }
         }
+      }
+      // last interacted with target will be the next commands 'it'
+      if (this.context.actor === this.app.player.id) {
+        this.app.player.it = this.context.target;
       }
     },
     // IF/THEN/ELSE handler
