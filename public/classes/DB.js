@@ -604,14 +604,15 @@ export class DB {
   }
 
   /**
-   * Removes the value from the location list
-   * @param {strine} loc 
-   * @param {string} value 
+   * Removes the value from the sub list like loc and tick
+   * @param {string} loc
+   * @param {string} key
+   * @param {string} value
    */
-  async removeLoc(loc, value) {
-    const locList = await this.get('loc', loc) ?? [];
-    const filtered = locList.filter(x => x !== value);
-    await this.set('loc', loc, filtered);
+  async removeSub(type, key, value) {
+    const keyList = await this.get(type, key) ?? [];
+    const filtered = keyList.filter(x => x !== value);
+    await this.set(type, key, filtered);
   }
 
   /**
@@ -683,7 +684,6 @@ export class DB {
     }
   }
 
-
   /**
    * Adds or updates an object into memory eg {id: 'wol', name: 'Wolis', loc: '2'}
    * remove old lock from its respective lists, eg if changing loc, remove from old and add to new loc
@@ -696,7 +696,7 @@ export class DB {
     if (old) {
       const oldClassName = this.classNameWords(old);
       if (obj.loc !== old.loc) {
-        await this.removeLoc(old.loc, old.id);
+        await this.removeSub('loc', old.loc, old.id);
       }
       if (className !== oldClassName) {
         await this.removeName(oldClassName, old.id);
@@ -720,26 +720,33 @@ export class DB {
     if (obj.class === 'material') {
       await this.addSub('material', obj.name.toLowerCase(), obj.id);
     }
+    if (obj.off === 1) {
+      // skip saving material and code indexes
+      // remove from material and code indexes if they exist
+      await this.removeTicks(obj);
+      await this.removeTriggers(obj);
+    } else {
+      // if object has materials index reactions from all material code for this object
+      if (obj.material) {
+        // gather code from material definition objects and register ticks/triggers on this object
+        const materialCode = await this.getMaterialCode(obj);
+        if (materialCode !== '') {
+          const matObj = { id: obj.id, code: materialCode };
+          await this.addTriggers(matObj);
+          await this.addTicks(matObj);
+        }
+      }
+      if (obj.code) {
+        const code = this.app.io.compress(obj.code);
+        await this.set('code', obj.id, { loc: obj.loc, code });
+        // do not index reactions for material objects (so they dont react to tick etc..)
+        if (obj.class !== 'material') {
+          await this.addTriggers(obj);
+          await this.addTicks(obj);
+        }
+      }
+    }
 
-    // if object has materials index reactions from all material code for this object
-    if (obj.material) {
-      // gather code from material definition objects and register ticks/triggers on this object
-      const materialCode = await this.getMaterialCode(obj);
-      if (materialCode !== '') {
-        const matObj = { id: obj.id, code: materialCode };
-        await this.addTriggers(matObj);
-        await this.addTicks(matObj);
-      }
-    }
-    if (obj.code) {
-      const code = this.app.io.compress(obj.code);
-      await this.set('code', obj.id, { loc: obj.loc, code });
-      // do not index reactions for material objects (so they dont react to tick etc..)
-      if (obj.class !== 'material') {
-        await this.addTriggers(obj);
-        await this.addTicks(obj);
-      }
-    }
     if (obj.info) {
       const info = this.app.io.compress(obj.info);
       await this.set('info', obj.id, info);
@@ -751,6 +758,7 @@ export class DB {
       await this.addSub('bot', '__', obj.id);
     }
     // remove things we dont need to save into id:
+    // TODO: this does not appear to be working
     const clearList = ['info', 'code', 'pw', 'qtyText', 'thename', 'longname' ];
     for (const prop of clearList) {
       delete obj[prop];
@@ -784,6 +792,22 @@ export class DB {
   }
 
   /**
+   * Removes trigger indexes for the given object
+   * @param {object} obj 
+   */
+  async removeTriggers(obj) {
+    const pattern = /\bif\s+(reacting\s+to|target\s+of)\s+(\w+)\s+then\s+(\w+);/gi;
+    for (const match of obj.code.matchAll(pattern)) {
+      const trigger = match[2];
+      const shard = await this.get('trigger', trigger);
+      if (shard?.[obj.id]) {
+        delete shard[obj.id];
+        await this.set('trigger', trigger, shard);
+      }
+    }
+  }
+
+  /**
    * If the code contains anything starting ##tick.* then add the obj.id into that memory 
    * eg tick, tick20, tickhour or tickday etc..
    * TODO: custom ticks are not accomodated as yet
@@ -803,6 +827,19 @@ export class DB {
     }
   }
 
+  /**
+   * Removes tick indexes for the given object
+   * @param {object} obj 
+   */
+  async removeTicks(obj) {
+    const matches = obj.code.matchAll(/##(tick\w*):/g);
+    for (const match of matches) {
+      let type = match[1];
+      if (type === 'tickloc') type = 'tick';
+      await this.removeSub(type, '__', obj.id);
+    }
+  }
+  
   /**
    * Moves object into the new location
    * @param {string} id 

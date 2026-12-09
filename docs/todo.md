@@ -1,5 +1,6 @@
 # Issues to fix
 
+[ ] if target of push is being triggered even if not the target
 [ ] Close not always closing
 - this appears to be the player losing their location - why? how??
 [x] 'it' is not always set: click to read something and it does not appear to be set.
