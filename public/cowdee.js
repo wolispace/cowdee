@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     noticks: false
   } });
   await app.start();
+  document.app = app;
   document.getElementById('showmenu').addEventListener('click', () => app.toggleMenu());
 });
 

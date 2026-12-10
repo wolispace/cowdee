@@ -199,7 +199,7 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
       lock: 1,
       info: 'Randomly roams around',
       code: `##tick:runsub doit;
-##doit: if $actor's steps > 8 then delme else moveme;
+##doit: if $actor's steps > 3 then delme else moveme;
 ##moveme: find $loc, random doorway;go $found_id;
 ##delme: say 'bye', "[$actor] dissapears in a puff of logic";delete $actor;`,
     }
@@ -268,7 +268,7 @@ eg: type: [delete the book]`,
       name: "build",
       info: `Build a new location
 eg: type: [build a castle] or type: [build a bridge to a castle]`,
-      code: `get $text,'to',$text2;\nif $text2 ne '' then complex else simple;\n\n##complex:\nnew $text;\nvar $door1 to $new_id;\ncopy $new_id;\nvar $door2 to $new_id;\nnew $text2;\nupdate $new_id to "worth=0, loc=$door1, pose='hidden'";\nset $new_id's pwd to $actor's pwd; \nupdate $door2 to "loc=$new_id, link=$door1, color='paleblue', worth=0, material='_door_'";\nupdate $door1 to "link=$door2, color='tomato', worth=0, material='_door_'";\nsay 'create',"[$actor] built [$door1] to somewhere $rather interesting";\nrelook $loc;\n\n##simple:\nnew exit;\nvar $exit to $new_id;\nnew $text;\nupdate $new_id to "link=$exit, color='lightgreen'";\nupdate $exit to "link=$new_id, loc=$new_id, extra='from here', qty=1, class='exit', color='lightgreen'";\nsay 'create',"[$actor] built [$new_id]";\nrelook $loc;`
+      code: `get $text,'to',$text2;\nif $text2 ne '' then complex else simple;\n\n##complex:\nnew $text;\nvar $door1 to $new_id;\ncopy $new_id;\nvar $door2 to $new_id;\nnew $text2;\nupdate $new_id to "worth=0, loc=$door1, pose='hidden'";\nset $new_id's pwd to $actor's pwd; \nupdate $door2 to "loc=$new_id, link=$door1, color='paleblue', worth=0, material='door'";\nupdate $door1 to "link=$door2, color='tomato', worth=0, material='door'";\nsay 'create',"[$actor] built [$door1] to somewhere $rather interesting";\nrelook $loc;\n\n##simple:\nnew exit;\nvar $exit to $new_id;\nnew $text;\nupdate $new_id to "link=$exit, color='lightgreen'";\nupdate $exit to "link=$new_id, loc=$new_id, extra='from here', qty=1, class='exit', color='lightgreen'";\nsay 'create',"[$actor] built [$new_id]";\nrelook $loc;`
     }, {
       name: "paint",
       info: `Paint an object a certain colour
@@ -383,7 +383,11 @@ eg: type: [movehow me floats] or type: [movehow the mouse scurries]`,
     }, {      
       name: "hibernate",
       info: `Put all old players into deep sleep`,
-      code: `hibernate players;\nsay 'hibernate', "[$actor] puts players into deep sleep";`      
+      code: `hibernate players;\nsay 'hibernate', "[$actor] puts players into deep sleep";`  
+    }, {      
+      name: "resave",
+      info: `Re-save all objects`,
+      code: `resave;\nsay 'resave', "[$actor] re-saves all objects";`            
     }
    ];
 

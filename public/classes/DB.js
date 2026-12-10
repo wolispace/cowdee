@@ -3,15 +3,11 @@ export class DB {
   memory = {};
   dirty = {};
   interval = 5_000;
-  wordKeys = ['name', 'trigger', 'material'];
+  wordKeys = ['name', 'trigger', 'material', 'materials'];
   arrayProps = ['material']; // which properties of an object are saved as arrays
   namedObjects = ['player', 'command']; // which objects are named and not pluralized
   reactions = 0; // reset this after each user entered command??
   maxReactions = 5;
-
-
-
-  // see tests/DB2.php for some sample data
 
   constructor(app) {
     this.app = app;
@@ -718,6 +714,7 @@ export class DB {
     await this.addName(this.classNameWords(obj), obj.id);
 
     // index materials 
+    // TODO: all keys should be _{letter} eg 'roamer' = '_R' when we makekey
     if (obj.class === 'material') {
       await this.addSub('material', obj.name.toLowerCase(), obj.id);
     }
@@ -736,10 +733,10 @@ export class DB {
       await this.removeTriggers(obj);
     } else {
       if (obj.code) {
-        const code = this.app.io.compress(obj.code);
-        await this.set('code', obj.id, { loc: obj.loc, code });
         await this.addTriggers(obj);
         await this.addTicks(obj);
+        const code = this.app.io.compress(obj.code);
+        await this.set('code', obj.id, { loc: obj.loc, code });
       }
     }
 
@@ -769,11 +766,14 @@ export class DB {
   /**
    * Builds the trigger pattern optionally using the passed in word
    * @param {string} word 
-   * @returns {regex} 1='target of' 2=trigger, 3=block
+   * @returns {regex} 1=target 2=of 3=trigger 4=block
    */
   triggerPattern(word = '\\w+') {
-    return new RegExp(`\\bif\\s+(?:target\\s+of|second\\s+of|reacting\\s+to)\\s+(${word})\\s+then\\s+(\\w+)`, 'gi');
+    return new RegExp(`\\bif\\s+(target|second|reacting)\\s+(of|to)\\s+(${word})\\s+then\\s+(\\w+)`, 'gi');
   }
+
+// YOU ARE HERE
+// saving fisherman is running adSub but we never end up with db/_triggers_P.json
 
 
   /**
@@ -782,14 +782,16 @@ export class DB {
    * @returns 
    */
   async addTriggers(obj) {
-    for (const match of obj.code.matchAll(this.triggerPattern())) {
-      await this.addSub('trigger', match[1], obj.id);
+    const regex = this.triggerPattern();
+    const matches = obj.code.matchAll(regex);
+    for (const match of matches) {
+      await this.addSub('trigger', match[3], obj.id);
     }
   }
 
   async removeTriggers(obj) {
     for (const match of obj.code.matchAll(this.triggerPattern())) {
-      await this.removeSub('trigger', match[1], obj.id);
+      await this.removeSub('trigger', match[3], obj.id);
     }
   }
 
@@ -814,7 +816,7 @@ export class DB {
         for (const match of code.matchAll(pattern)) {
           context.triggerby = context.actor;
           context.actor = id;
-          await context.runCodeFrom(code, match[2]);
+          await context.runCodeFrom(code, match[4]);
         }
       } else {
         const matObj = await this.getById(id);
@@ -827,7 +829,7 @@ export class DB {
             for (const match of matCode.matchAll(pattern)) {
               context.triggerby = context.actor;
               context.actor = targetId;
-              await context.runCodeFrom(matCode, match[2]);
+              await context.runCodeFrom(matCode, match[4]);
             }
           }
         }
@@ -1031,7 +1033,8 @@ export class DB {
       if (!obj) continue;
       const code = await this.getObjCode(id);
       if (code) obj.code = code;
-      await this.save(obj);
+      const oldObj = { ...obj };
+      await this.save(obj, oldObj);
       count++;
     }
     return count;
