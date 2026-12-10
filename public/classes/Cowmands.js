@@ -867,6 +867,12 @@ export class Cowmands {
       await this.app.hideInactivePlayers();
     },
 
+    // RESAVE
+    resave: async () => {
+      const count = await this.app.db.resaveAll();
+      console.log(`Resaved ${count} objects.`);
+    },
+
   };
   /**
    * Resolve a value: literal, $var, or $actor's loc's host's loc chain

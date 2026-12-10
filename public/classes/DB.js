@@ -307,11 +307,11 @@ export class DB {
 
 
   /**
-   * Runs code from a triggered object
+   * Runs code from a context with a trigger
    * @param {object} context 
    * @returns 
    */
-  async findTrigger(context) {
+  async findTrigger_OLD(context) {
     // console.log(`${this.app.name} findTrigger()`, context);
     if (!context) return;
     if (!context.trigger) return;
@@ -344,7 +344,6 @@ export class DB {
     }
 
   }
-
 
   /**
    * Adds formatted/processed versions of values within the object. Saved to disk so we dont need to reprocess again.
@@ -598,7 +597,8 @@ export class DB {
    * @param {string} value
    */
   async addSub(type, key, value) {
-    const subList = await this.get(type, key) ?? [];
+    let subList = await this.get(type, key);
+    if (!Array.isArray(subList)) subList = [];
     if (!subList.includes(value)) subList.push(value);
     await this.set(type, key, subList);
   }
@@ -610,7 +610,8 @@ export class DB {
    * @param {string} value
    */
   async removeSub(type, key, value) {
-    const keyList = await this.get(type, key) ?? [];
+    const keyList = await this.get(type, key);
+    if (!Array.isArray(keyList)) return;
     const filtered = keyList.filter(x => x !== value);
     await this.set(type, key, filtered);
   }
@@ -720,30 +721,25 @@ export class DB {
     if (obj.class === 'material') {
       await this.addSub('material', obj.name.toLowerCase(), obj.id);
     }
+    if (obj.material) {
+      const matWords = Array.isArray(obj.material) ? obj.material : obj.material.split(' ');
+      for (const word of matWords) {
+        if (word.trim()) {
+          await this.addSub('materials', word.trim().toLowerCase(), obj.id);
+        }
+      }
+    }
     if (obj.off === 1) {
       // skip saving material and code indexes
       // remove from material and code indexes if they exist
       await this.removeTicks(obj);
       await this.removeTriggers(obj);
     } else {
-      // if object has materials index reactions from all material code for this object
-      if (obj.material) {
-        // gather code from material definition objects and register ticks/triggers on this object
-        const materialCode = await this.getMaterialCode(obj);
-        if (materialCode !== '') {
-          const matObj = { id: obj.id, code: materialCode };
-          await this.addTriggers(matObj);
-          await this.addTicks(matObj);
-        }
-      }
       if (obj.code) {
         const code = this.app.io.compress(obj.code);
         await this.set('code', obj.id, { loc: obj.loc, code });
-        // do not index reactions for material objects (so they dont react to tick etc..)
-        if (obj.class !== 'material') {
-          await this.addTriggers(obj);
-          await this.addTicks(obj);
-        }
+        await this.addTriggers(obj);
+        await this.addTicks(obj);
       }
     }
 
@@ -770,39 +766,71 @@ export class DB {
     await this.set('id', obj.id, obj);
   }
 
+  /**
+   * Builds the trigger pattern optionally using the passed in word
+   * @param {string} word 
+   * @returns {regex} 1='target of' 2=trigger, 3=block
+   */
+  triggerPattern(word = '\\w+') {
+    return new RegExp(`\\bif\\s+(?:target\\s+of|second\\s+of|reacting\\s+to)\\s+(${word})\\s+then\\s+(\\w+)`, 'gi');
+  }
 
 
   /**
- * Adds a trigger word if this code is triggred in some way
- * @param {object} obj 
- * @returns 
- */
+   * Adds a trigger word if this code is triggred in some way
+   * @param {object} obj 
+   * @returns 
+   */
   async addTriggers(obj) {
-    const pattern = /\bif\s+(reacting\s+to|target\s+of)\s+(\w+)\s+then\s+(\w+);/gi;
-    const triggers = [];
-    for (const match of obj.code.matchAll(pattern)) {
-      triggers.push({
-        trigger: match[2],
-        block: match[3],
-      });
+    for (const match of obj.code.matchAll(this.triggerPattern())) {
+      await this.addSub('trigger', match[1], obj.id);
     }
-    for (const { trigger, block } of triggers) {
-      await this.set('trigger', trigger, { [obj.id]: block });
+  }
+
+  async removeTriggers(obj) {
+    for (const match of obj.code.matchAll(this.triggerPattern())) {
+      await this.removeSub('trigger', match[1], obj.id);
     }
   }
 
   /**
-   * Removes trigger indexes for the given object
-   * @param {object} obj 
+   * Runs code from a context with a trigger
+   * @param {object} context 
+   * @returns 
    */
-  async removeTriggers(obj) {
-    const pattern = /\bif\s+(reacting\s+to|target\s+of)\s+(\w+)\s+then\s+(\w+);/gi;
-    for (const match of obj.code.matchAll(pattern)) {
-      const trigger = match[2];
-      const shard = await this.get('trigger', trigger);
-      if (shard?.[obj.id]) {
-        delete shard[obj.id];
-        await this.set('trigger', trigger, shard);
+  async findTrigger(context) {
+    if (!context?.trigger) return;
+    const triggered = await this.get('trigger', context.trigger);
+    if (!triggered?.length) return;
+    const inLoc = await this.findInLoc(context.loc);
+    if (!inLoc?.length) return;
+    if (context.reactions++ >= this.maxReactions) return;
+
+    const pattern = this.triggerPattern(context.trigger);
+
+    for (const id of triggered) {
+      if (inLoc.includes(id)) {
+        const code = await this.getCode(id);
+        for (const match of code.matchAll(pattern)) {
+          context.triggerby = context.actor;
+          context.actor = id;
+          await context.runCodeFrom(code, match[2]);
+        }
+      } else {
+        const matObj = await this.getById(id);
+        if (matObj?.class === 'material') {
+          const withMat = await this.get('materials', matObj.name.toLowerCase()) ?? [];
+          const matCode = await this.getObjCode(id);
+          if (!matCode) continue;
+          for (const targetId of withMat) {
+            if (!inLoc.includes(targetId)) continue;
+            for (const match of matCode.matchAll(pattern)) {
+              context.triggerby = context.actor;
+              context.actor = targetId;
+              await context.runCodeFrom(matCode, match[2]);
+            }
+          }
+        }
       }
     }
   }
@@ -988,6 +1016,25 @@ export class DB {
       className += ` ${obj.name}`;
     }
     return className.split(' ');
+  }
+
+  /**
+   * Loads all objects from counter 1..max and re-saves them to rebuild indexes
+   * @returns {number} count of re-saved objects
+   */
+  async resaveAll() {
+    const maxId = this.app.id.counter ?? 1;
+    let count = 0;
+    for (let i = 1; i <= maxId; i++) {
+      const id = '_' + this.app.id.encodeInt(i);
+      const obj = await this.getById(id);
+      if (!obj) continue;
+      const code = await this.getObjCode(id);
+      if (code) obj.code = code;
+      await this.save(obj);
+      count++;
+    }
+    return count;
   }
 
 }

@@ -12,18 +12,29 @@ we need to find the matching materials based on the name.
 then attach those materials to the obj.materials
 eg: obj.materials = ['glass','frozen','glowing']
 
-When saving an object, if it has obj.materials then
-find all 'material called x' and attach its code to the objects code when indexing.. but not saving!
+Saving an objecte (material or not) should scan code and index the trigger word for obj.id
 
-All materials should be added first, then finally the objects
-- so an object can override a material sub.
+Examples of different triggers and one tick at the end:
+```
+if target of push then iwaspushed;
+if second of pose then somethingonme;
+if reacting to shout then iheardthat;
+##tick: ...
+```
+If this were in one object we would store in trigger 'posh', 'pose' and 'shout' with the obj.id
+We would also index in tick this obj.id
 
-Saving will populate trigger_ and tick_ based on the code.
+When finding reacting objects based on tick or trigger, if the triggered object is class:'material' then we need to find all objects linked to that material.
+1. context.trigger = 'push'
+2. look in trigger_P.json for 'push'
+3. check each obj in 'push' for obj.code with 'if ... push then {blockname};`
+4. if obj.class = 'material' then look in trigger_x.json for objs with the material
+5. loop through all objs with the material
+6. all triggable objects get triggered.
 
-When finding reacting objects based on tick or trigger, we need to also find all materials and append them to the obj.code, before runsub 
+eg: 
+a material called bot has code: 'if target of push then iwaspushed; ...'
+create a bunny made of bot
+so trigger_tick gets the material's id then gets the bunny's id and triggers its reaction to push.
 
-eg: create a bunny made of bot
-uses the 'tick: romame;##roamme: go $Loc, random doorway;' code from 'material called bot'
-so trigger_tick gets the bunny's id but executes the materials code.
-
-This does mean loading up all material code each time we want an object that has a material, and many will.
+Currently we have code asusming we need both obj.code and its materials.code merged into one cowscript, but I dont think we need this any more.

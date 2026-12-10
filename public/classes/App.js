@@ -572,20 +572,34 @@ export class App {
 
     for (const id of ids) {
       const obj = await this.db.get('id', id);
-      if (!obj) continue;
-      // only tick in locations with active players
-      if (!this.activeLocations.has(obj.loc)) continue;
-      // Combine own code and any inherited material code into one blob —
-      // mirrors what save() does: both sources are indexed independently for tick/trigger.
-      const code = await this.db.getCode(id);
-      if (!code) continue;
-      await this.sendCommand({
-        ts: boundaryTs,
-        actor: id,
-        loc: obj.loc,
-        cmd: `::tick ${type}`,
-        saveHistory: false
-      });
+      if (!obj || obj.off === 1) continue;
+      if (obj.class === 'material') {
+        const withMat = await this.db.get('materials', obj.name.toLowerCase()) ?? [];
+        for (const targetId of withMat) {
+          const targetObj = await this.db.get('id', targetId);
+          if (!targetObj || targetObj.off === 1) continue;
+          if (!this.activeLocations.has(targetObj.loc)) continue;
+          await this.sendCommand({
+            ts: boundaryTs,
+            actor: targetId,
+            loc: targetObj.loc,
+            cmd: `::tick ${type}`,
+            saveHistory: false
+          });
+        }
+      } else {
+        // only tick in locations with active players
+        if (!this.activeLocations.has(obj.loc)) continue;
+        const code = await this.db.getCode(id);
+        if (!code) continue;
+        await this.sendCommand({
+          ts: boundaryTs,
+          actor: id,
+          loc: obj.loc,
+          cmd: `::tick ${type}`,
+          saveHistory: false
+        });
+      }
     }
   }
 
