@@ -227,12 +227,21 @@ export class Player {
     } else {
       const colornames = this.app.ui.colorNames();
       const randomcolor = colornames[context.random(colornames.length)];
-      obj.class = 'bunny';
+      const bottypes = [
+        {class:'bunny', movehow:'hops'},
+        {class:'frog', movehow:'jumps'},
+        {class:'cow', movehow:'ambles'},
+        {class:'mouse', movehow:'scurries'},
+        {class:'duck', movehow:'waddles'},
+        {class:'pig', movehow:'stomps'},
+      ];
+      const objtype = bottypes[context.random(bottypes.length)];
+      obj.class = objtype.class;
       obj.bot = 1;
       obj.color = randomcolor;
-      obj.movehow = 'hops';
+      obj.movehow = objtype.movehow;
       obj.material = 'roamer transcient',
-      obj.info = `Im a roaming temporary bunny`      
+      obj.info = `Im a roaming temporary ${obj.class}`;      
       // remember the second param as the object the bot is reading
       this.botTarget = parts[1];
       this.bot = obj.bot;
