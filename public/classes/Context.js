@@ -99,6 +99,7 @@ export class Context {
    * @param {string} code 
    */
   partitionCode(code) {
+    this.subs = {};
     // Split on ##
     // We prefix with ##__start: to catch the initial statement
     const blocks = ('##__start:' + code).split('##');

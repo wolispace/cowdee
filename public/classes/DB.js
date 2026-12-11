@@ -814,23 +814,26 @@ export class DB {
       if (inLoc.includes(id)) {
         const code = await this.getCode(id);
         for (const match of code.matchAll(pattern)) {
+          if (match[1] === 'target' && context.target !== id) continue;
+          if (match[1] === 'second' && context.second !== id) continue;
           context.triggerby = context.actor;
           context.actor = id;
           await context.runCodeFrom(code, match[4]);
         }
       } else {
         const matObj = await this.getById(id);
-        if (matObj?.class === 'material') {
-          const withMat = await this.get('materials', matObj.name.toLowerCase()) ?? [];
-          const matCode = await this.getObjCode(id);
-          if (!matCode) continue;
-          for (const targetId of withMat) {
-            if (!inLoc.includes(targetId)) continue;
-            for (const match of matCode.matchAll(pattern)) {
-              context.triggerby = context.actor;
-              context.actor = targetId;
-              await context.runCodeFrom(matCode, match[4]);
-            }
+        if (matObj?.class !== 'material') continue;
+        const matCode = await this.getObjCode(id);
+        if (!matCode) continue;
+        const withMat = await this.get('materials', matObj.name.toLowerCase()) ?? [];
+        for (const targetId of withMat) {
+          if (!inLoc.includes(targetId)) continue;
+          for (const match of matCode.matchAll(pattern)) {
+            if (match[1] === 'target' && context.target !== targetId) continue;
+            if (match[1] === 'second' && context.second !== targetId) continue;
+            context.triggerby = context.actor;
+            context.actor = targetId;
+            await context.runCodeFrom(matCode, match[4]);
           }
         }
       }
