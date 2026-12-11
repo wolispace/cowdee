@@ -205,6 +205,33 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
     }
     await this.app.db.save(obj);
 
+    obj = {
+      id: this.app.id.new(),
+      class: 'material',
+      name: 'pusher',
+      qty: 1,
+      owner: wolisId,
+      loc: materialBoxId,
+      color: 'random',
+      lock: 1,
+      info: 'Triggered as target of a push',
+      code: `if target of push then doit;##doit: say 'say', "[$actor] was target of a pust";`,
+    }
+    await this.app.db.save(obj);
+
+    obj = {
+      id: this.app.id.new(),
+      class: 'material',
+      name: 'putter',
+      qty: 1,
+      owner: wolisId,
+      loc: materialBoxId,
+      color: 'random',
+      lock: 1,
+      info: 'Triggered as second of a put',
+      code: `if second of put then doit;##doit: say 'say', "[$actor] was second of a put";`,
+    }
+    await this.app.db.save(obj);
 
     // create the commands in two books
     const basicCommands = [
@@ -299,12 +326,12 @@ eg: type: [read the book of basics]`,
       name: "examine",
       info: `Examine the details of an object
 eg: type: [examine the table]`,
-      code: `get $target in $loc;\nsay 'examine',"[$actor] examines [$target]";\nexamine $target;`
+      code: `get $target;\nsay 'examine',"[$actor] examines [$target]";\nexamine $target;`
     }, {
       name: "edit",
       info: `Edit what people see when they examine or read an object
 eg: type: [edit the book]`,
-      code: `get $target in $loc;\nsay 'edit',"[$actor] starts to edit [$target]";\nedit $target;`
+      code: `get $target;\nsay 'edit',"[$actor] starts to edit [$target]";\nedit $target;`
     }
     ];
 
@@ -348,7 +375,7 @@ eg: type: [edit the book]`,
     }, {
       name: "code",
       info: `Edit the code of an object`,
-      code: `get $target in $loc;\nsay 'code',"[$actor] starts to code [$target]";\ncode $target;`
+      code: `get $target;\nsay 'code',"[$actor] starts to code [$target]";\ncode $target;`
     }, {
       name: "lock",
       info: `Lock an object so that only its owner can edit it`,

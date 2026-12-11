@@ -40,22 +40,13 @@ if (app.settings.generate) {
     create a frog
     paint it green
     movehow it hops
-    material it as roamer      
+    material it as roamer
+    create a brick
+    paint it as tomato
+    material it as pusher putter
+    
   `;
 
-  const cmds2 = `
-    go road
-    lochow on
-    create a fisherman
-    paint it olive
-    lock it
-    lock the road
-    paint it tan
-    create a frog
-    paint it green
-    movehow it hops
-    material it as roamer  
-  `;
   for (const cmd of playerCommands.split('\n')) {
     if (cmd.trim()) {
       await app.sendCommand(cmd);
