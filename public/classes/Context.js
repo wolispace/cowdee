@@ -69,6 +69,11 @@ export class Context {
         code = await this.app.db.findCommand(this);
       };
     }
+    // look for 'same as push'
+    const matches = code.match(/same\s+as\s+(\w+)\s*;/);
+    if (matches) {
+      code = await this.app.db.findCommand({firstword: matches[1]});
+    }
     await this.runCodeFrom(code, runFrom);
     // if the current player has remaining commands in their stack then shift off the next one and send it.
     if (this.app.player.cmdStack.length > 0) {
