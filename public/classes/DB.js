@@ -529,11 +529,37 @@ export class DB {
   }
 
   /**
+   * Check if this tab is (or can become) the primary writer tab for this player.
+   * Holds the Web Lock for the lifetime of the tab so other tabs skip saving.
+   * @returns {Promise<boolean>}
+   */
+  async checkPrimaryTab() {
+    if (this.primaryTab) return true;
+    if (typeof navigator === 'undefined' || !navigator.locks) {
+      this.primaryTab = true;
+      return true;
+    }
+    return new Promise((resolve) => {
+      navigator.locks.request(`cowdee-writer-${this.app.player.id}`, { ifAvailable: true }, (lock) => {
+        if (!lock) {
+          resolve(false);
+          return;
+        }
+        this.primaryTab = true;
+        resolve(true);
+        // Hold the lock for the lifetime of this tab
+        return new Promise(() => {});
+      });
+    });
+  }
+
+  /**
    * Save all dirty shards to disk only if you are the first player in the list of active players
    */
   async saveToDisk() {
     this.app.player.save();
     if (!this.app.isFirstPlayer()) return;
+    if (!(await this.checkPrimaryTab())) return;
     const batch = {};
     for (const type of Object.keys(this.dirty)) {
       for (const prefix of this.dirty[type]) {
