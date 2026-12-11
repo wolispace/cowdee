@@ -121,6 +121,13 @@ export class LookManager {
     this.sentences = [];
     const obj = await this.app.db.getById(this.context.target);
     let html = await this.app.db.getInfo(context.target);
+    if (!html) {
+      if (!obj) {
+        html = `Opps.. I can't find object ID ${context.target}. Reload. `;
+      } else {
+        html = `It's a pretty ordinary ${obj.class}`;
+      }
+    };
     // only allowed to read inside some classes of object
     if(['book','newspaper','magazine','material box'].includes(obj.class)) {
       this.found = await this.app.db.findInLoc(obj.id);

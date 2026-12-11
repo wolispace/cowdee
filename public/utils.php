@@ -3,7 +3,7 @@
 // require_once "utils.php";
 define('APP_NAME', 'cowdee'); // name for cow
 define('APP_TITLE', 'COW - Distributed'); // long name for cow
-define('APP_VERSION', '1.1.12'); // the version
+define('APP_VERSION', '1.1.13'); // the version
 
 define('CONTEXT_DIR', '_contexts'); // folder for context files relative to public
 define('CONTEXT_EXT', '.json'); // file type for json
