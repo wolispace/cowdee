@@ -242,19 +242,19 @@ export class Player {
       obj.movehow = objtype.movehow;
       obj.material = 'roamer transcient',
       obj.info = `Im a roaming temporary ${obj.class}`;      
-      // remember the second param as the object the bot is reading
-      this.botTarget = parts[1];
-      this.bot = obj.bot;
-      this.remember = false;
     }
 
     await this.app.db.save(obj);
 
-    // if this browser has not current player it becomes this player
-    if ((this.id === '' && this.name === obj.name) || obj.bot === 1) {
+    // if this browser has no current player it becomes this player
+    if (this.id === '' && ((this.name === obj.name) || (this.isBot && obj.bot === 1 && this.botTarget === parts[1]))) {
       this.id = obj.id;
       this.loc = obj.loc;
       this.app.name = obj.id;
+      if (obj.bot === 1) {
+        this.bot = obj.bot;
+        this.remember = false;
+      }
       if (this.remember) {
         this.app.storage?.setItem('rememberedPlayer', this.id);
       }
