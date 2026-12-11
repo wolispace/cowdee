@@ -374,13 +374,18 @@ export class Player {
    * Load remembered player and history from storage when browser opens
    */
   async load() {
-    const rememberedId = this.app.storage?.getItem('rememberedPlayer');
-    if (rememberedId) {
-      const obj = await this.app.db.getById(rememberedId);
-      if (obj) {
-        this.remember = true;
-        await this.logon(obj);
-        return;
+    // TODO: decision point: open a new tab, as the same plater or as a bot
+    // with this condition in place all cowdee?_x bots are new objects
+    // without this condition, the logged in player reads _x
+    if (!this.isBot) {
+      const rememberedId = this.app.storage?.getItem('rememberedPlayer');
+      if (rememberedId) {
+        const obj = await this.app.db.getById(rememberedId);
+        if (obj) {
+          this.remember = true;
+          await this.logon(obj);
+          return;
+        }
       }
     }
     this.history = [];
