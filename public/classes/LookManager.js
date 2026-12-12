@@ -82,6 +82,14 @@ export class LookManager {
   }
 
   /**
+   * Returns the default info of the object
+   * @param {Object} obj
+   */
+  defaultMsg(obj) {
+    return (!obj) ? `Opps.. I can't find object ID ${context.target}. Reload. ` : `It's a pretty ordinary ${obj.class}`;
+  }
+
+  /**
  * Returns the html info of the object
  * @param {Context} context 
  */
@@ -93,11 +101,7 @@ export class LookManager {
     let html = await this.app.db.getInfo(context.target);
     //html = html.replaceAll("\n", "<br/>");
     if (!html) {
-      if (!obj) {
-        html = `Opps.. I can't find object ID ${context.target}. Reload. `;
-      } else {
-        html = `It's a pretty ordinary ${obj.class}`;
-      }
+      html = this.defaultMsg(obj);
     };
     html = this.app.markdown.render(html);
     html = this.app.ui.makeClickLinks(html);
@@ -122,14 +126,10 @@ export class LookManager {
     const obj = await this.app.db.getById(this.context.target);
     let html = await this.app.db.getInfo(context.target);
     if (!html) {
-      if (!obj) {
-        html = `Opps.. I can't find object ID ${context.target}. Reload. `;
-      } else {
-        html = `It's a pretty ordinary ${obj.class}`;
-      }
+      html = this.defaultMsg(obj);
     };
     // only allowed to read inside some classes of object
-    if (/(book|newspaper|magazine|material box)/.test(obj.class)) {
+    if (/(book|newspaper|magazine|box)/.test(obj.class)) {
       this.found = await this.app.db.findInLoc(obj.id);
     }
     if (this.found?.length > 0) {
