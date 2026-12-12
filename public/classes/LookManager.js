@@ -129,7 +129,7 @@ export class LookManager {
       }
     };
     // only allowed to read inside some classes of object
-    if(['book','newspaper','magazine','material box'].includes(obj.class)) {
+    if (/(book|newspaper|magazine|material box)/.test(obj.class)) {
       this.found = await this.app.db.findInLoc(obj.id);
     }
     if (this.found.length > 0) {
