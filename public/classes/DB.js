@@ -301,46 +301,6 @@ export class DB {
     return '';
   };
 
-
-  /**
-   * Runs code from a context with a trigger
-   * @param {object} context 
-   * @returns 
-   */
-  async findTrigger_OLD(context) {
-    // console.log(`${this.app.name} findTrigger()`, context);
-    if (!context) return;
-    if (!context.trigger) return;
-    // console.log(`${this.app.name} findTrigger() context=`, context);
-    // found is an object keyed by object ID eg { '_cup': 'blockName' }
-    const found = await this.get('trigger', context.trigger);
-    if (!found || Object.keys(found).length < 1) return;
-    // loop through these to see if they are in the context.loc
-    const candidates = await this.findInLoc(context.loc);
-    if (!candidates || candidates.length < 1) return;
-    // collect {id, block} pairs where both triggered AND in location
-    const triggerable = [];
-    for (const id of candidates) {
-      if (found[id] !== undefined) {
-        triggerable.push({ id, block: found[id] });
-      }
-    }
-
-    if (triggerable.length < 1) return;
-
-    // dont do infinate reactions
-    if (context.reactions++ >= this.maxReactions) return;
-
-    for (const { id, block } of triggerable) {
-      // prepare the context for this execution
-      context.triggerby = context.actor;
-      context.actor = id;
-      const code = await this.getCode(id);
-      await context.runCodeFrom(code, block);
-    }
-
-  }
-
   /**
    * Adds formatted/processed versions of values within the object. Saved to disk so we dont need to reprocess again.
    * Each time an object is added to the pools its re formatted.

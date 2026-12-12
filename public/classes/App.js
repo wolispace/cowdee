@@ -572,12 +572,12 @@ export class App {
 
     for (const id of ids) {
       const obj = await this.db.get('id', id);
-      if (!obj || obj.off === 1) continue;
+      if (!obj || obj.off == '1') continue;
       if (obj.class === 'material') {
         const withMat = await this.db.get('materials', obj.name.toLowerCase()) ?? [];
         for (const targetId of withMat) {
           const targetObj = await this.db.get('id', targetId);
-          if (!targetObj || targetObj.off === 1) continue;
+          if (!targetObj || targetObj.off == '1') continue;
           if (!this.activeLocations.has(targetObj.loc)) continue;
           await this.sendCommand({
             ts: boundaryTs,
