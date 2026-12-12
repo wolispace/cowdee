@@ -132,7 +132,7 @@ export class LookManager {
     if (/(book|newspaper|magazine|material box)/.test(obj.class)) {
       this.found = await this.app.db.findInLoc(obj.id);
     }
-    if (this.found.length > 0) {
+    if (this.found?.length > 0) {
       await this.app.db.preLoad('id', this.found);
       await this.app.db.preLoad('info', this.found);
       for (const found of this.found) {

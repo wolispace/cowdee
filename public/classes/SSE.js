@@ -149,7 +149,7 @@ export class SSE {
         }
       }
     } catch (e) {
-      console.trace(`${this.app.name} [SSE] parse error:`, e.message);
+      console.error(`${this.app.name} [SSE] parse error (event=${event}):`, e, '\nraw data:', dataStr);
     }
   }
 

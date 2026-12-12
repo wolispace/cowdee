@@ -48,14 +48,8 @@ export class Cowmands {
       if (gCount >= 4) {
         nonGreedy = true;
       }
-      // Helper: determine if a bit is a quoted literal (e.g., "as", "to")
-      const isQuotedLiteral = (bit) => {
-        return (bit.startsWith('"') && bit.endsWith('"')) || (bit.startsWith("'") && bit.endsWith("'"));
-      };
       // Helper: strip $ from variable name
       const varName = (bit) => bit.replace(/^\$/, '');
-      // Helper: strip quotes from a literal
-      const unquote = (bit) => bit.replace(/^["']|["']$/g, '');
       // --- Step 6: Map user input (cmd_text) into the variable slots ---
       let cmdText = this.context.cmd_text || '';
       // cmdText = "at the portal";
@@ -199,7 +193,7 @@ export class Cowmands {
         if (operator === '>=') conditionMet = num1 >= num2;
         if (operator === '<=') conditionMet = num1 <= num2;
       } else if (operator === 'like') {
-        const cleanVal2 = val2.toString().replace(/^['"]|['"]$/g, '');
+        const cleanVal2 = this.app.utils.trimQuotes(val2.toString());
         conditionMet = val1.toString().toLowerCase().includes(cleanVal2.toLowerCase());
       } else {
         const eq = (val1.toString() === val2.toString());
@@ -472,11 +466,11 @@ export class Cowmands {
       const actor = rawActor !== undefined ? await this.resolveValue(rawActor) : this.context.actor;
       const target = rawTarget !== undefined ? await this.resolveValue(rawTarget) : this.context.target;
       const second = rawSecond !== undefined ? await this.resolveValue(rawSecond) : this.context.second;
-      let action = rawAction !== undefined ? (await this.resolveValue(rawAction)).replace(/^["']|["']$/g, '').trim() : 'msg';
+      let action = rawAction !== undefined ? this.app.utils.trimQuotes((await this.resolveValue(rawAction)).trim()) : 'msg';
 
       let template = (rawMsg || '').trim();
       // Strip leading and trailing quotes / escaped quotes if present
-      template = template.replace(/^(\\?["'])(.*)\1$/, '$2');
+      template = this.app.utils.trimQuotes(template);
       template = template.replace(/\\(["'])/g, '$1');
       template = template.replace(/\\\//g, '/');
       // Handle perl-style string concatenation if present (e.g. "force:look " . $op1)
@@ -925,40 +919,6 @@ export class Cowmands {
     }
     return await this.app.db.getById(token);
   }
-
-  /**
-   * Parse a natural language object description into its components
-   * e.g. "3 small black fluffy mice" → { qty, color, attribs, class, name }
-   */
-  parseObj_OLD(str) {
-    const colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'black', 'white', 'grey', 'gray', 'brown', 'silver', 'gold'];
-    const sizes = ['tiny', 'small', 'little', 'large', 'big', 'huge', 'giant', 'massive'];
-    const matches = str.trim().replace(/^["']|["']$/g, '').match(/^(.*)(named|called|of)(.*)$/);
-    if (matches) {
-      const [desc, before, , after] = matches;
-      const name = after.trim();
-      const rest = before.trim();
-      return { ...this.parseObj(rest), name };
-    }
-
-    const words = str.trim().replace(/^["']|["']$/g, '').split(/\s+/);
-    let qty = 1;
-    let color = '', attribs = [], cls = '', name = '';
-    let i = 0;
-    if (/^\d+$/.test(words[0])) { qty = parseInt(words[i++]); }
-    const articles = ['a', 'an', 'the', 'some'];
-    if (articles.includes(words[i]?.toLowerCase())) i++;
-    while (i < words.length) {
-      const word = words[i].toLowerCase();
-      if (!color && colors.includes(word)) { color = w; i++; }
-      else if (sizes.includes(word)) { attribs.push(word); i++; }
-      else { break; }
-    }
-    cls = words[i] || '';
-    name = words.slice(i + 1).join(' ');
-    return { qty, color, attribs: attribs.join(' '), class: cls, name };
-  }
-
 
   // Quantity word lookups from Perl ($qty_list)
   qtyList(word) {
