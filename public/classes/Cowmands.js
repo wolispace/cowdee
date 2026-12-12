@@ -354,14 +354,22 @@ export class Cowmands {
       }
     },
     // SAY handler
+    // Supports:
+    //   old: say 'think', "[$actor] thinks out loud";
+    //   new: say think [$actor] thinks out loud;
+    //   new: say think "[$actor] thinks out loud";
     say: async (rest) => {
-      const match = rest.match(/^['"](.*)['"]\s*,\s*(.+)$/i);
+      let message;
+      // example rest = 'think',\"[$actor] .oO( $text )\"
+      const match = rest.match(/^(.+?)[\s,]+(.+)$/i);
       if (!match) return;
-      this.context.trigger = match[1];
-      const template = this.app.utils.decodeString(this.app.utils.trimQuotes(match[2].trim()));
-      // what the click command will be
+      this.context.trigger = this.app.utils.trimQuotes(match[1]);
+      message = match[2].trim();
+
+      const template = this.app.utils.decodeString(message);
       this.context.cmd = 'read';
       this.context.msg = this.expandTemplate(template);
+      this.context.msg = this.app.utils.trimQuotes(this.context.msg);
       delete this.context.to;
       await this.app.ui.addMessage(this.context);
     },

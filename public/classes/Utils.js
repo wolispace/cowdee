@@ -46,15 +46,21 @@ export class Utils {
   }
 
   /**
-   * Removes wrapping quotes from the string eg '"hello"' becomes: 'hello'
-   * - will work with enything like {hello} or [hello]
-   * - will clobber unquoted strings so hello becomes ell 
+   * Removes wrapping quotes and brackets if present:
+   * - from the string eg:
+   *   "'hello'" -> 'hello'
+   *   {"hello"} -> "hello"
+   *   (hello) => hello
+   *   [hello] -> hello
+   *   hello -> hello 
    * @param {string} msg 
    * @returns {string}
    */
   trimQuotes(msg) {
+    if (!/^["'{(\[]/.test(msg)) return msg;
     return msg.substring(1, msg.length - 1);
   }
+
 
   /**
    * Removes all new line and blanks from the end of a string
