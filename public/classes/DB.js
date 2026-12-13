@@ -5,6 +5,7 @@ export class DB {
   interval = 5_000;
   wordKeys = ['name', 'trigger', 'material', 'materials'];
   arrayProps = ['material']; // which properties of an object are saved as arrays
+  numberProps = ['qty', 'count', 'admin', 'steps', 'lock', 'off', 'niceness', 'worth']; // what to save as numbers not strings
   namedObjects = ['player', 'command']; // which objects are named and not pluralized
   reactions = 0; // reset this after each user entered command??
   maxReactions = 5;
@@ -355,6 +356,10 @@ export class DB {
 
     if (this.arrayProps.includes(prop)) {
       obj[prop] = val.split(/\s+/).filter(Boolean);
+    } else if (this.numberProps.includes(prop)){
+      // make sure numbers are stored as numbers
+      obj[prop] = +val;
+
     } else {
       obj[prop] = val;
     }
@@ -746,6 +751,13 @@ export class DB {
       obj.created = this.app.utils.now();
     }
     obj.updated = this.app.utils.now();
+    // make sure numbers are numbers and array are arrays
+    for( const prop of this.numberProps) {
+      if (!(prop in obj)) continue;
+      obj[prop] = +obj[prop];
+      console.log(`${this.app.name} save number ${prop} to ${obj.id}`);
+    }
+    
     await this.set('id', obj.id, obj);
   }
 
@@ -776,6 +788,7 @@ export class DB {
   }
 
   async removeTriggers(obj) {
+    if (!obj.code) return;
     for (const match of obj.code.matchAll(this.triggerPattern())) {
       await this.removeSub('trigger', match[3], obj.id);
     }
@@ -851,6 +864,7 @@ export class DB {
    * @param {object} obj 
    */
   async removeTicks(obj) {
+    if (!obj.code) return;
     const matches = obj.code.matchAll(/##(tick\w*):/g);
     for (const match of matches) {
       let type = match[1];

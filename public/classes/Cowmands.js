@@ -230,7 +230,6 @@ export class Cowmands {
       }
     },
     // SET handler
-    // TODO: set is decoding like update (info and code)
     set: async (rest) => {
       let match = rest.match(/^(\$?\w+)\s*'s\s+(\w+)\s+(?:to|=)\s+(.+)$/i);
       if (!match) {
@@ -242,38 +241,7 @@ export class Cowmands {
       }
       const obj = await this.resolveObj(match[1].trim());
       if (!obj) return;
-
-      // dont set anything if its locked and the actor is not the owner
-      if (obj.lock != null && obj.lock !== '' && obj.owner !== this.context.actor) {
-        // if this is not the owner or the trigegring obj is not the owner then fail
-        if (![obj.owner,obj.id].includes(this.context.triggerby)) {
-          this.context.msg = `Opps... ${obj.longname} is locked.`;
-          this.app.ui.addMessage(this.context);
-          // end the commands in this context
-          this.context.end = true;
-          return;
-        }
-      }
-
-      let val = await this.resolveValue(match[3].trim());
-      const prop = match[2].toLowerCase();
-      // magic words 
-      if (prop === 'color' && val === 'random') {
-        // TODO: need a nicer way of doing this
-        // maybe things like date and time are defined here
-        // map a word to a function 
-        val = this.context.randomColor();
-      }
-
-      const oldObj = { ...obj };
-      this.app.db.setObjValue(obj, prop, val);
-      obj.updater = this.context.actor;
-      await this.app.db.save(obj, oldObj);
-      // update the players location
-      if (this.app.player.id == obj.id && prop === 'loc') {
-        this.app.player.loc = obj.loc;
-        this.app.player.save();
-      }
+      await this.applyObjUpdates(obj, [[match[2].toLowerCase(), match[3].trim()]]);
     },
     // UPDATE handler
     update: async (rest) => {
@@ -281,35 +249,15 @@ export class Cowmands {
       if (!match) return;
       const obj = await this.resolveObj(match[1].trim());
       if (!obj) return;
-      const oldObj = { ...obj };
+      const updates = [];
       for (const pair of match[3].split(',')) {
         const eqIdx = pair.indexOf('=');
         if (eqIdx === -1) continue;
-        const prop = pair.substring(0, eqIdx).trim();
-        let value = pair.substring(eqIdx + 1).trim();
-        value = this.app.utils.decodeString(value);
-        if (!['code', 'info'].includes(prop)) {
-          value = await this.resolveValue(value);
-        } else {
-          value = this.app.utils.trimQuotes(value);
-          value = this.app.utils.trimTrailingBlanks(value);
-        }
-        // TODO: need a nicer way of doing this
-        // maybe things like date and time are defined here
-        // map a word to a function 
-        // magic words 
-        if (prop === 'color' && value === 'randomcolor') {
-          value = this.context.randomColor();
-        }
-
-        this.app.db.setObjValue(obj, prop, value);
-        if (this.app.player.id == obj.id && prop === 'loc') {
-          this.app.player.loc = obj.loc;
-          this.app.player.save();
-        }
+        const prop = pair.substring(0, eqIdx).trim().toLowerCase();
+        const value = pair.substring(eqIdx + 1).trim();
+        updates.push([prop, value]);
       }
-      obj.updater = this.context.actor;
-      await this.app.db.save(obj, oldObj);
+      await this.applyObjUpdates(obj, updates);
     },
     // CLEAR
     clear: async (rest) => {
@@ -905,6 +853,70 @@ export class Cowmands {
     }
 
     return value;
+  }
+
+  /**
+   * Returns true if the actor is an admin of any sort
+   * @return {bolean}
+   */
+  async isAdmin() {
+    const actor = await this.app.db.getById(this.context.actor);
+    return actor?.admin == 1;
+  }
+
+  /**
+   * YOU ARE HERE
+   * TODO: Tester1 is able to edit an object locked by Wolis.. why? is it thinking Tester1 is an admin?
+   * Apply one or more [prop, rawValue] updates to an object, checking locks and saving once.
+   * @param {object} obj
+   * @param {Array<[string, string]>} updates
+   */
+  async applyObjUpdates(obj, updates) {
+
+    const isAdmin = await this.isAdmin();
+    // if a property we are trying to set is admin, then check this.context.actor is an admin
+
+    const isLocked = (obj.lock != null && obj.lock !== '' && obj.owner !== this.context.actor);
+    
+    // dont set anything if its locked (owner is not actor) but admins ignore this
+    if (isLocked && !isAdmin) {
+      // if this is not the owner or the trigegring obj is not the owner then fail
+      if (![obj.owner, obj.id].includes(this.context.triggerby)) {
+        this.context.msg = `Opps... ${obj.longname} is locked.`;
+        this.app.ui.addMessage(this.context);
+        // end the commands in this context
+        this.context.end = true;
+        return;
+      }
+    }
+
+    const oldObj = { ...obj };
+    for (const [prop, rawValue] of updates) {
+      // only admins can set an object's admin value
+      if (prop === 'admin' && !isAdmin) continue;
+      let value = this.app.utils.decodeString(rawValue);
+      if (!['code', 'info'].includes(prop)) {
+        value = await this.resolveValue(value);
+      } else {
+        value = this.app.utils.trimQuotes(value);
+        value = this.app.utils.trimTrailingBlanks(value);
+      }
+      // TODO: need a nicer way of doing this
+      // maybe things like date and time are defined here
+      // map a word to a function
+      // magic words
+      if (prop === 'color' && (value === 'random' || value === 'randomcolor')) {
+        value = this.context.randomColor();
+      }
+
+      this.app.db.setObjValue(obj, prop, value);
+      if (this.app.player.id == obj.id && prop === 'loc') {
+        this.app.player.loc = obj.loc;
+        this.app.player.save();
+      }
+    }
+    obj.updater = this.context.actor;
+    await this.app.db.save(obj, oldObj);
   }
 
   /**
