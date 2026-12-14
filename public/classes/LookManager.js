@@ -436,9 +436,9 @@ export class LookManager {
   buildHosted() {
     const hosted = {};
     for (const [id, obj] of Object.entries(this.objs)) {
-      const key = obj.host ?? '_';
-      const sub = obj.hosthow ?? '_';
-      const pose = obj.pose ?? '_';
+      const key = obj.host || '_';
+      const sub = obj.hosthow || '_';
+      const pose = obj.pose || '_';
       if (!hosted[key]) hosted[key] = {};
       if (!hosted[key][sub]) hosted[key][sub] = {};
       if (!hosted[key][sub][pose]) hosted[key][sub][pose] = [];

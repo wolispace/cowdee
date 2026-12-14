@@ -741,12 +741,6 @@ export class DB {
     if (obj.bot) {
       await this.addSub('bot', '__', obj.id);
     }
-    // remove things we dont need to save into id:
-    // TODO: this does not appear to be working
-    const clearList = ['info', 'code', 'pw', 'qtyText', 'thename', 'longname' ];
-    for (const prop of clearList) {
-      delete obj[prop];
-    }
     if (!obj.created) {
       obj.created = this.app.utils.now();
     }
@@ -755,7 +749,6 @@ export class DB {
     for( const prop of this.numberProps) {
       if (!(prop in obj)) continue;
       obj[prop] = +obj[prop];
-      console.log(`${this.app.name} save number ${prop} to ${obj.id}`);
     }
     
     await this.set('id', obj.id, obj);
