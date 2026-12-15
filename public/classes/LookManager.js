@@ -271,7 +271,10 @@ export class LookManager {
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
+    const actor = await this.app.db.getById(this.app.player.id);
     const obj = await this.app.db.getById(context.target);
+    if (!actor.admin || (obj.admin > actor.admin)) return;
+
     let val = await this.app.db.getCode(context.target, false);
     if (!val) {
       if (!obj) {
@@ -293,7 +296,9 @@ export class LookManager {
     this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
+    const actor = await this.app.db.getById(this.app.player.id);
     const obj = await this.app.db.getById(context.target);
+    if (!actor.admin || (obj.admin > actor.admin)) return;
 
     let val = await this.app.db.getInfo(context.target);
     if (!val) {

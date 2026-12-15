@@ -272,31 +272,43 @@ export class DB {
   }
 
   /**
+   * Returns the code for a command object if the acgtor's admin level is sufficient.
+   * @param {string} id
+   * @param {object} [acgtor]
+   * @returns {Promise<string>}
+   */
+  async getCommandCode(id, acgtor) {
+    const obj = await this.getById(id);
+    if (!obj) return undefined;
+    const objAdmin = Number(obj.admin ?? 0);
+    const acgtorAdmin = Number(acgtor?.admin ?? 0);
+    if (objAdmin > acgtorAdmin) return undefined;
+    return await this.getCode(id);
+  }
+
+  /**
    * Find the first named command (look in player then location then globaly so long as its a command)
    * "find" means look for it somewhere, where as "get" means we know it so get it.
-   * @param {string|object} firstword 
-   * @param {object} [context] 
-   * @returns {string} return the code from the bext match object
+   * @param {object} context
+   * @returns {Promise<string>} return the code from the best match object
    */
   async findCommand(context) {
     const ids = await this.findByName(context.firstword, true);
-
     if (!ids || ids.length < 1) return '';
+
+    const actor = context.actor ? await this.getById(context.actor) : null;
+    if (!actor) return;
+
+
     if (ids.length === 1) {
-      const [id] = ids;
-      return await this.getCode(id);
+      return await this.getCommandCode(ids[0], actor);
     }
     for (const id of ids) {
       const obj = await this.getById(id);
       if (!obj) continue;
-      if (obj.loc === context.actor) {
-        return await this.getCode(id);
-      }
-      if (obj.loc === context.loc) {
-        return await this.getCode(id);
-      }
-      if (obj.class === 'command') {
-        return await this.getCode(id);
+      if (obj.loc === context.actor || obj.loc === context.loc || obj.class === 'command') {
+        const code = await this.getCommandCode(id, actor);
+        if (code) return code;
       }
     }
     return '';

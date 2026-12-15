@@ -607,6 +607,10 @@ export class Cowmands {
       this.context.to = this.context.actor;
       const lm = new LookManager(this.app);
       const data = await lm.code({ ...this.context });
+      if (!data) {
+        this.context.end = true;
+        await this.app.ui.addMessage({loc: this.context.loc, to: this.context.actor, msg: 'You dont have permissions for that'});
+      }
       await this.app.ui.addMessage(data);
     },
     // EDIT
@@ -620,6 +624,10 @@ export class Cowmands {
       this.context.to = this.context.actor;
       const lm = new LookManager(this.app);
       const data = await lm.edit({ ...this.context });
+      if (!data) {
+        this.context.end = true;
+        await this.app.ui.addMessage({loc: this.context.loc, to: this.context.actor, msg: 'You dont have permissions for that'});
+      }
       await this.app.ui.addMessage(data);
     },
     find: async (rest) => {
