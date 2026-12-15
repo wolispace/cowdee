@@ -171,7 +171,7 @@ export class UI {
       this._blinkTimer = null;
     }
 
-    const original = document.title.replace(/\*$/, '');
+    this._blinkOriginal = document.title.replace(/\*$/, '');
     const end = Date.now() + duration;
     let shown = false;
 
@@ -181,12 +181,27 @@ export class UI {
         this._blinkTimer = null;
         // Settle: keep '*' only if the tab is still unfocused
         const unfocused = document.visibilityState === 'hidden' || !document.hasFocus();
-        document.title = original + (unfocused ? '*' : '');
+        document.title = this._blinkOriginal + (unfocused ? '*' : '');
         return;
       }
       shown = !shown;
-      document.title = original + (shown ? '*' : '');
+      document.title = this._blinkOriginal + (shown ? '*' : '');
     }, tickMs);
+  }
+
+  /**
+   * Update the tab title with the active player count in brackets, e.g. "cowdee 1.1.15 (3)",
+   * preserving any trailing '*' activity indicator.
+   * @param {number} count
+   */
+  setTitleCount(count) {
+    const hasStar = document.title.endsWith('*');
+    const base = document.title.replace(/\*$/, '').replace(/\s*\(\d+\)$/, '');
+    const next = `${base} (${count})`;
+    if (this._blinkTimer) {
+      this._blinkOriginal = next;
+    }
+    document.title = next + (hasStar ? '*' : '');
   }
 
   /**

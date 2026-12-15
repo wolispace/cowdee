@@ -229,6 +229,7 @@ export class App {
       this.activePlayers.add(bits[0]);
       this.activeLocations.add(bits[1]);
     }
+    this.ui.setTitleCount(this.activePlayers.size);
   }
 
   async listPlayers() {
