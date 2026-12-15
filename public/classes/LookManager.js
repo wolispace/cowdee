@@ -273,7 +273,7 @@ export class LookManager {
     this.sentences = [];
     const actor = await this.app.db.getById(this.app.player.id);
     const obj = await this.app.db.getById(context.target);
-    if (!actor.admin || (obj.admin > actor.admin)) return;
+    if (!this.editAllowed(obj, actor)) return;
 
     let val = await this.app.db.getCode(context.target, false);
     if (!val) {
@@ -289,6 +289,18 @@ export class LookManager {
   }
 
   /**
+   * Returns true if the actor can edi the object's info or code
+   * @param {object} obj 
+   * @param {object} actor 
+   * @returns {boolean}
+   */
+  editAllowed(obj, actor) {
+    if (!obj.admin) return true;
+    if (!actor.admin) return false;
+    return obj.admin >= actor.admin;
+  }
+
+  /**
    * Returns the html form to edit info of the object
    * @param {Context} context 
    */
@@ -298,7 +310,7 @@ export class LookManager {
     this.sentences = [];
     const actor = await this.app.db.getById(this.app.player.id);
     const obj = await this.app.db.getById(context.target);
-    if (!actor.admin || (obj.admin > actor.admin)) return;
+    if (!this.editAllowed(obj, actor)) return;
 
     let val = await this.app.db.getInfo(context.target);
     if (!val) {

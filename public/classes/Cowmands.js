@@ -597,10 +597,13 @@ export class Cowmands {
     },    
     // CODE
     code: async (rest) => {
-      if (this.context.actor !== this.app.player.id) return;
+      if (this.context.actor !== this.app.player.id) {
+        this.context.end = true;
+        return;
+      }
       const obj = await this.resolveValue(rest.trim());
       if (!obj) {
-        // console.log(`${this.app.name} code '${rest}' failed to resolve obj`);
+        this.context.end = true;
         return;
       }
       this.context.target = obj;
@@ -608,16 +611,22 @@ export class Cowmands {
       const lm = new LookManager(this.app);
       const data = await lm.code({ ...this.context });
       if (!data) {
-        this.context.end = true;
         await this.app.ui.addMessage({loc: this.context.loc, to: this.context.actor, msg: 'You dont have permissions for that'});
+        // end the commands in this context
+        this.context.end = true;
+        return;
       }
       await this.app.ui.addMessage(data);
     },
     // EDIT
     edit: async (rest) => {
-      if (this.context.actor !== this.app.player.id) return;
+      if (this.context.actor !== this.app.player.id) {
+        this.context.end = true;
+        return;
+      }
       const obj = await this.resolveValue(rest.trim());
       if (!obj) {
+        this.context.end = true;
         return;
       }
       this.context.target = obj;
@@ -625,8 +634,10 @@ export class Cowmands {
       const lm = new LookManager(this.app);
       const data = await lm.edit({ ...this.context });
       if (!data) {
-        this.context.end = true;
         await this.app.ui.addMessage({loc: this.context.loc, to: this.context.actor, msg: 'You dont have permissions for that'});
+        // end the commands in this context
+        this.context.end = true;
+        return;
       }
       await this.app.ui.addMessage(data);
     },
