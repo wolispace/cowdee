@@ -360,47 +360,45 @@ export class UI {
     this.commandlabel = document.querySelector('.commandlabel');
     if (!this.historySelect || !this.cmdInput) return;
 
-    // show the history for mobile users who cant cursor up
-    // remarked out until history filling is on a function not cursor up
-    // this.commandlabel.addEventListener('click', () => {
-    //     this.historySelect.hidden = false;
-    //     this.historySelect.focus();
-    // });
+    const openHistory = (startAtEnd = true) => {
+      const fullHistory = this.app.player.history;
+      if (!Array.isArray(fullHistory) || fullHistory.length === 0) return false;
+
+      this.draftText = this.cmdInput.value;
+      const query = this.draftText.trim().toLowerCase();
+
+      let filtered = fullHistory;
+      if (query) {
+        filtered = fullHistory.filter(cmd => cmd.toLowerCase().startsWith(query));
+        if (filtered.length === 0) {
+          filtered = fullHistory.filter(cmd => cmd.toLowerCase().includes(query));
+        }
+      }
+      if (filtered.length === 0) return false;
+
+      this.historySelect.innerHTML = '';
+      filtered.forEach((cmd) => {
+        const opt = document.createElement('option');
+        opt.value = cmd;
+        opt.textContent = cmd;
+        this.historySelect.appendChild(opt);
+      });
+
+      this.historySelect.size = Math.min(10, Math.max(2, filtered.length));
+      this.historySelect.selectedIndex = startAtEnd ? filtered.length - 1 : 0;
+      this.cmdInput.value = this.historySelect.value;
+      this.historySelect.hidden = false;
+      this.historySelect.focus();
+      return true;
+    };
+
+    this.commandlabel.addEventListener('click', () => openHistory());
 
     // Open and focus history select on Cursor Up / Down in cmd input
     this.cmdInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        const fullHistory = this.app.player.history;
-        if (!Array.isArray(fullHistory) || fullHistory.length === 0) return;
-
-        this.draftText = this.cmdInput.value;
-        const query = this.draftText.trim().toLowerCase();
-
-        // If user has typed something, filter history by prefix (or contains fallback)
-        let filtered = fullHistory;
-        if (query) {
-          filtered = fullHistory.filter(cmd => cmd.toLowerCase().startsWith(query));
-          if (filtered.length === 0) {
-            filtered = fullHistory.filter(cmd => cmd.toLowerCase().includes(query));
-          }
-        }
-        if (filtered.length === 0) return;
-
         e.preventDefault();
-        this.historySelect.innerHTML = '';
-        filtered.forEach((cmd) => {
-          const opt = document.createElement('option');
-          opt.value = cmd;
-          opt.textContent = cmd;
-          this.historySelect.appendChild(opt);
-        });
-
-        this.historySelect.size = Math.min(10, Math.max(2, filtered.length));
-        // Up starts at latest matching command, Down starts at first
-        this.historySelect.selectedIndex = e.key === 'ArrowUp' ? filtered.length - 1 : 0;
-        this.cmdInput.value = this.historySelect.value;
-        this.historySelect.hidden = false;
-        this.historySelect.focus();
+        openHistory(e.key === 'ArrowUp');
       }
     });
 
