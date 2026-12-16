@@ -25,7 +25,7 @@ export class Player {
  * @returns {string}
  */
   pid() {
-    if (this.id) return `${this.id}-${this.loc}`;
+    if (this.id) return `${this.id}-${this.loc}-${this.app.device}`;
   }
 
   /**

@@ -20,6 +20,7 @@ export class App {
   tickWatchdog = null;
   activePlayers = new Set();
   activeLocations = new Set();
+  uniquePlayers = {};
   isSubmitting = false;
   editFields = {
     'class': 'What class of object is this',
@@ -55,6 +56,10 @@ export class App {
     this.hint = new Hint();
 
     this.app = this;
+
+    // a unique ID for this login
+    this.device = this.id.encodeInt(this.utils.random(999999));
+    console.log(`${this.name} device id: ${this.device}`);
 
     // ui elements with click commands will execute these:
     this.clickCmds = {
@@ -219,17 +224,22 @@ export class App {
   /**
    * Maintains a current list of active players and their locations
    * So ticks can happen only in active locations and we can list all active players
+   * Plot twist! one player can log in multiple times on different tabs and devices
+   * so pid is a combined player.id and device id
    * @param {array} players 
    */
   updateActivePlayers(players) {
     this.activePlayers.clear();
     this.activeLocations.clear();
+    this.uniquePlayers = new Map();    
     for (const player of players) {
       const bits = player.split('-');
       this.activePlayers.add(bits[0]);
       this.activeLocations.add(bits[1]);
+      this.utils.addToMap(this.uniquePlayers, bits[0], bits[2]);
     }
     this.ui.setTitleCount(this.activePlayers.size);
+    console.log('this.uniquePlayers', this.uniquePlayers);
   }
 
   async listPlayers() {
@@ -257,7 +267,20 @@ export class App {
    */
   isFirstPlayer() {
     const firstPlayer = this.activePlayers.values().next().value;
-    return firstPlayer === this.player.id;
+    if (firstPlayer === this.player.id) {
+      const deviceList = this.uniquePlayers.get(firstPlayer);
+      const firstDevice = deviceList[0];
+      if (firstDevice === this.device) {
+        console.log(`player ${firstPlayer} is first player ${this.device} and first device ${firstDevice}`);
+        return true;
+      } else {
+        console.log(`player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
+        return false;
+      }
+    } else {
+      console.log(`player ${firstPlayer} is not the first player`);
+      return false;
+    }
   }
 
   /**

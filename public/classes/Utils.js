@@ -9,6 +9,15 @@ export class Utils {
   }
 
   /**
+   * Returns a random (not psudo random) number from 0 to max
+   * @param {int} max 
+   * @returns {int}
+   */
+  random(max) {
+    return Math.floor(rand * max);
+  }
+
+  /**
    * Universal string encoder - safe for transport, JSON, HTML, cowscript commands, and DB.
    * Encodes special characters including quotes, newlines, semicolons, dollar signs, and hashes.
    * @param {string} str 
@@ -142,21 +151,32 @@ export class Utils {
    * @returns {string}
    */
   formatDate(d) {
-  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  const day = days[d.getDay()];
-  const date = d.getDate();
-  const month = months[d.getMonth()];
-  const year = d.getFullYear();
+    const day = days[d.getDay()];
+    const date = d.getDate();
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
 
-  let hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, "0");
-  const ampm = hours >= 12 ? "pm" : "am";
-  hours = hours % 12 || 12;
+    let hours = d.getHours();
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    const ampm = hours >= 12 ? "pm" : "am";
+    hours = hours % 12 || 12;
 
-  return `${day} ${date} ${month} ${year} at ${hours}:${minutes}${ampm}`;
-}
+    return `${day} ${date} ${month} ${year} at ${hours}:${minutes}${ampm}`;
+  }
+
+  /**
+   * Adds a value to a keys array
+   * @param {Map} map 
+   * @param {string} key 
+   * @param {string} value 
+   */
+  addToMap(map, key, value) {
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(value);
+  }
 
 }
 
