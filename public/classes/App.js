@@ -266,6 +266,7 @@ export class App {
    * @returns {boolean}
    */
   isFirstPlayer() {
+    if (this.settings.generate) return true;
     const firstPlayer = this.activePlayers.values().next().value;
     if (firstPlayer === this.player.id) {
       const deviceList = this.uniquePlayers.get(firstPlayer);

@@ -56,6 +56,7 @@ async function runMultiUserSimulation() {
   // Allow initial SSE handshake
   await initApp.utils.sleep(1000);
 
+  let bot;
   try {
     // 3. Log in players and verify player info & storage records
     console.log('-----------------------------------------------------');
@@ -153,9 +154,9 @@ async function runMultiUserSimulation() {
     }
 
 
-    // Simulate a bot visiting https://localhost?_9 (_9 = the sign in the Old village, _u = the frog)
-    const targetId = '_u';
-    const bot = new App({ settings: { name: '_bot' } });
+    // Simulate a bot visiting https://localhost?_9 (_9 = the sign in the Old village, _t = the frog)
+    const targetId = '_9';
+    bot = new App({ settings: { name: '_bot' } });
     bot.player.isBot = true;
     bot.player.botTarget = targetId;
     await bot.start();
@@ -166,7 +167,7 @@ async function runMultiUserSimulation() {
     await bot.utils.sleep(1000);
 
     const botLastMsg = bot.ui.messages[bot.ui.messages.length - 1];
-    console.log('Bot last message:', botLastMsg.substr(0, 100) + '...');
+    console.log('Bot last message:', botLastMsg?.substr(0, 100) + '...');
     const wolisLastMsg = wolis.ui.messages[wolis.ui.messages.length - 1];
     const test2LastMsg = test2.ui.messages[test2.ui.messages.length - 1];
     if (botLastMsg === wolisLastMsg || botLastMsg === test2LastMsg) {
@@ -182,6 +183,7 @@ async function runMultiUserSimulation() {
     wolis.sse.close();
     test1.sse.close();
     test2.sse.close();
+    bot?.sse.close();
   }
   await initApp.tester.deleteTestContexts();
   await initApp.tester.deleteTestLogs();

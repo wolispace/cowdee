@@ -46,12 +46,12 @@ export class Player {
    * Show the logon form 
    */
   async welcome() {
-    if (!this.app.window) return;
     if (this.isBot) {
        // send cmd to make a new bunny
         await this.sendWakeCmd();
         return;
     }
+    if (!this.app.window) return;
     // TODO: pass focus element as 2nd paran
     this.app.ui.showDialog(this.findPlayerFormContent(), 'playername');
   }
