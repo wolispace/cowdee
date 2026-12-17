@@ -195,6 +195,7 @@ export class UI {
    * @param {number} count
    */
   setTitleCount(count) {
+    if (!this.app.window) return;
     const hasStar = document.title.endsWith('*');
     const base = document.title.replace(/\*$/, '').replace(/\s*\(\d+\)$/, '');
     const next = `${base} (${count})`;

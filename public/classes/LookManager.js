@@ -169,9 +169,11 @@ export class LookManager {
    */
   async readText(context) {
     this.context = context;
+    if (!this.context.target) return;
     this.sentences = [];
     let html = '';
     const obj = await this.app.db.getById(this.context.target);
+    if (!obj) return;
     this.found = await this.app.db.findInLoc(obj.id);
     if (this.found) {
       await this.app.db.preLoad('id', this.found);

@@ -70,6 +70,7 @@ export class Tester {
       loc: '__',
       color: 'tan',
       lock: 1,
+      admin: 1,
     };
     await this.app.db.save(obj);
 
@@ -82,6 +83,7 @@ export class Tester {
       loc: startingLocId,
       color: 'goldenrod',
       lock: 1,
+      admin: 1,
       pw: "$2b$10$KrEhOb\/LpXNnqimUWwfKdO\/IITbgYbtImzEHQQZ\/a5OV\/VjoDU.3q",
       info: 'Creator of COW',
     };
@@ -197,6 +199,7 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
       loc: materialBoxId,
       color: 'white',
       lock: 1,
+      admin: 1,
       info: 'Randomly roams around',
       code: `##tick:runsub doit;
 ##doit: if $actor's steps > 3 then delme else moveme;
@@ -214,6 +217,7 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
       loc: materialBoxId,
       color: 'random',
       lock: 1,
+      admin: 1,
       info: 'Triggered as target of a push',
       code: `if target of push then doit;##doit: say 'say', "[$actor] was target of a pust";`,
     }
@@ -228,6 +232,7 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
       loc: materialBoxId,
       color: 'random',
       lock: 1,
+      admin: 1,
       info: 'Triggered as second of a put',
       code: `if second of put then doit;##doit: say 'say', "[$actor] was second of a put";`,
     }

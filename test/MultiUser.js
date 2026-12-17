@@ -13,6 +13,8 @@ async function runMultiUserSimulation() {
   initApp.tester = new Tester(initApp);
   await initApp.tester.deleteTestFiles();
   await initApp.tester.initObjects(initApp.settings.max);
+  console.log(`✔ Initialized test database fixtures. DB Counter: ${initApp.id.counter}\n`);
+
 
   const startingLocId = '_2';
   const libraryId = '_3';
@@ -20,7 +22,7 @@ async function runMultiUserSimulation() {
   let obj = {
     id: objId,
     class: 'player',
-    name: 'Bob',
+    name: 'Test1',
     qty: 1,
     owner: objId,
     loc: startingLocId,
@@ -30,26 +32,26 @@ async function runMultiUserSimulation() {
   };
   await initApp.db.save(obj);
 
-  let janeId = initApp.id.new();
-  const janeObj = {... obj};
-  janeObj.name = 'Jane';
-  janeObj.loc = libraryId;
-  janeObj.id = janeId;
-  janeObj.owner = janeId;
-  await initApp.db.save(janeObj);
+  let test2Id = initApp.id.new();
+  const test2Obj = {... obj};
+  test2Obj.name = 'Test2';
+  test2Obj.loc = libraryId;
+  test2Obj.id = test2Id;
+  test2Obj.owner = test2Id;
+  await initApp.db.save(test2Obj);
 
   await initApp.db.saveToDisk();
   await initApp.utils.sleep(1000);
   console.log(`✔ Initialized test database fixtures. DB Counter: ${initApp.id.counter}\n`);
 
   // 2. Create 3 independent real App instances and connect to SSE / Server
-  const wolis = new App({ settings: { name: '_wol' } });
-  const bob = new App({ settings: { name: '_bob' } });
-  const jane = new App({ settings: { name: '_jan' } });
+  const wolis = new App({ settings: { name: '_4' } });
+  const test1 = new App({ settings: { name: '_test1' } });
+  const test2 = new App({ settings: { name: '_test2' } });
 
   await wolis.start();
-  await bob.start();
-  await jane.start();
+  await test1.start();
+  await test2.start();
 
   // Allow initial SSE handshake
   await initApp.utils.sleep(1000);
@@ -60,19 +62,19 @@ async function runMultiUserSimulation() {
     console.log('TEST 1: Player login and storage records');
     console.log('-----------------------------------------------------');
     await wolis.player.handleFindPlayer({ playername: 'Wolis' });
-    await bob.player.handleFindPlayer({ playername: 'Bob' });
-    await jane.player.handleFindPlayer({ playername: 'Jane' });
+    await test1.player.handleFindPlayer({ playername: 'Test1' });
+    await test2.player.handleFindPlayer({ playername: 'Test2' });
 
     console.log(`   Wolis logged in: ID="${wolis.player.id}", Loc="${wolis.player.loc}"`);
-    console.log(`   Bob logged in:   ID="${bob.player.id}", Loc="${bob.player.loc}"`);
-    console.log(`   Jane logged in:  ID="${jane.player.id}", Loc="${jane.player.loc}"`);
+    console.log(`   Bob logged in:   ID="${test1.player.id}", Loc="${test1.player.loc}"`);
+    console.log(`   Jane logged in:  ID="${test2.player.id}", Loc="${test2.player.loc}"`);
 
     // Verify storage records for each player
     const wolisStoredInfo = JSON.parse(wolis.storage.getItem('player__4'));
-    // const bobStoredInfo = JSON.parse(bob.storage.getItem('player__bob'));
+    // const test1StoredInfo = JSON.parse(test1.storage.getItem('player__test1'));
     console.log('   Wolis stored info in storage:', wolisStoredInfo);
-//    console.log('   Bob stored info in storage:  ', bobStoredInfo);
-    // if (wolisStoredInfo.id !== '_wol' || bobStoredInfo.id !== '_bob') {
+//    console.log('   Bob stored info in storage:  ', test1StoredInfo);
+    // if (wolisStoredInfo.id !== '_wol' || test1StoredInfo.id !== '_test1') {
     //   throw new Error('FAILED: Stored player records invalid!');
     // }
 
@@ -81,18 +83,18 @@ async function runMultiUserSimulation() {
     console.log('\n-----------------------------------------------------');
     console.log(`TEST 3: Bob creates a pink ${newObjName} in Room ${startingLocId}`);
     console.log('-----------------------------------------------------');
-    await bob.sendCommand(`create a pink ${newObjName}`);
+    await test1.sendCommand(`create a pink ${newObjName}`);
 
     // Wait for SSE broadcast across network/server
     await initApp.utils.sleep(2000);
-    console.log('bob name _P', bob.db.memory.name._P);
+    console.log('test1 name _P', test1.db.memory.name._P);
     console.log('wolis name _P', wolis.db.memory.name._P);
-    console.log('jane name _P', jane.db.memory.name._P);
+    console.log('test2 name _P', test2.db.memory.name._P);
 
 
-    const newObjInBobDB = await bob.db.findByNameInLoc(newObjName, '_2');
+    const newObjInBobDB = await test1.db.findByNameInLoc(newObjName, '_2');
     const newObjInWolisDB = await wolis.db.findByNameInLoc(newObjName, '_2');
-    const decodedBobId = newObjInBobDB ? bob.id.decodeInt(newObjInBobDB) : -1;
+    const decodedBobId = newObjInBobDB ? test1.id.decodeInt(newObjInBobDB) : -1;
     const decodedWolisId = newObjInWolisDB ? wolis.id.decodeInt(newObjInWolisDB) : -1;
 
     console.log(`   newObj in Bob's local DB:   ${newObjInBobDB ? 'YES (ID: ' + newObjInBobDB + ', Decoded: ' + decodedBobId + ')' : 'NO'}`);
@@ -107,16 +109,16 @@ async function runMultiUserSimulation() {
     }
 
     await wolis.sendCommands(`create a red bus. get it. drop it`);
-    await bob.sendCommands(`get the bus. drop the bus`);
+    await test1.sendCommands(`get the bus. drop the bus`);
     await wolis.sendCommands(`paint it dodgerblue. create a green frog`);
-    await bob.sendCommands(`put the frog on the bus. pose it as sitting`);
+    await test1.sendCommands(`put the frog on the bus. pose it as sitting`);
 
     // Wait for SSE broadcast
     await initApp.utils.sleep(600);
     await wolis.sendCommand(`look`);
     console.log('   Wolis heard:', wolis.ui.messages[wolis.ui.messages.length - 1]);
     await wolis.sendCommands(`get the frog. build a shed. create 3 white cups`);
-    await bob.sendCommands(`get the cups`);
+    await test1.sendCommands(`get the cups`);
     // Wait for SSE broadcast
     await initApp.utils.sleep(600);
     await wolis.sendCommand(`look`);
@@ -135,18 +137,18 @@ async function runMultiUserSimulation() {
     console.log('\n-----------------------------------------------------');
     console.log('TEST 4: Spatial Chat & Message Filtering');
     console.log('-----------------------------------------------------');
-    const janeMsgCountBefore = jane.ui.messages.length;
+    const test2MsgCountBefore = test2.ui.messages.length;
 
-    await bob.sendCommand(`say hello Wolis in the house`);
+    await test1.sendCommand(`say hello Wolis in the house`);
 
     // Wait for SSE broadcast
     await initApp.utils.sleep(600);
 
     console.log('   Wolis heard:', wolis.ui.messages[wolis.ui.messages.length - 1]);
-    const janeMsgCountAfter = jane.ui.messages.length;
-    console.log(`   Jane (in Library loc 3) received new messages: ${janeMsgCountAfter - janeMsgCountBefore} (Expected: 0)`);
+    const test2MsgCountAfter = test2.ui.messages.length;
+    console.log(`   Jane (in Library loc 3) received new messages: ${test2MsgCountAfter - test2MsgCountBefore} (Expected: 0)`);
 
-    if (janeMsgCountAfter !== janeMsgCountBefore) {
+    if (test2MsgCountAfter !== test2MsgCountBefore) {
       throw new Error('FAILED: Jane received message from another room!');
     }
 
@@ -166,8 +168,8 @@ async function runMultiUserSimulation() {
     const botLastMsg = bot.ui.messages[bot.ui.messages.length - 1];
     console.log('Bot last message:', botLastMsg.substr(0, 100) + '...');
     const wolisLastMsg = wolis.ui.messages[wolis.ui.messages.length - 1];
-    const janeLastMsg = jane.ui.messages[jane.ui.messages.length - 1];
-    if (botLastMsg === wolisLastMsg || botLastMsg === janeLastMsg) {
+    const test2LastMsg = test2.ui.messages[test2.ui.messages.length - 1];
+    if (botLastMsg === wolisLastMsg || botLastMsg === test2LastMsg) {
       throw new Error('FAILED: Bot message shown to other players!');
     }
 
@@ -178,8 +180,8 @@ async function runMultiUserSimulation() {
     await wolis.db.saveToDisk();
     // Close SSE streams cleanly so process can exit
     wolis.sse.close();
-    bob.sse.close();
-    jane.sse.close();
+    test1.sse.close();
+    test2.sse.close();
   }
   await initApp.tester.deleteTestContexts();
   await initApp.tester.deleteTestLogs();
