@@ -4,7 +4,7 @@ export class Storage {
     this.app = app;
   }
 
-  static _mem = {};
+  _mem = {};
 
   getItem(key) {
     try {
@@ -12,7 +12,7 @@ export class Storage {
         return localStorage.getItem(key);
       }
     } catch (e) {}
-    return Storage._mem[key] ?? null;
+    return this._mem[key] ?? null;
   }
 
   setItem(key, value) {
@@ -22,7 +22,7 @@ export class Storage {
         return;
       }
     } catch (e) {}
-    Storage._mem[key] = String(value);
+    this._mem[key] = String(value);
   }
 
   removeItem(key) {
@@ -32,7 +32,7 @@ export class Storage {
         return;
       }
     } catch (e) {}
-    delete Storage._mem[key];
+    delete this._mem[key];
   }
 
   clear() {
@@ -42,7 +42,7 @@ export class Storage {
         return;
       }
     } catch (e) {}
-    Storage._mem = {};
+    this._mem = {};
   }
 
   // Compatibility stubs for legacy tests/code
