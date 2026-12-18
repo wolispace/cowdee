@@ -239,7 +239,7 @@ export class App {
       this.utils.addToMap(this.uniquePlayers, bits[0], bits[2]);
     }
     this.ui.setTitleCount(this.activePlayers.size);
-    console.log('this.uniquePlayers', this.uniquePlayers);
+    console.log(`${this.app.name} uniquePlayers`, this.uniquePlayers);
   }
 
   async listPlayers() {
@@ -272,14 +272,14 @@ export class App {
       const deviceList = this.uniquePlayers.get(firstPlayer);
       const firstDevice = deviceList[0];
       if (firstDevice === this.device) {
-        console.log(`player ${firstPlayer} is first player ${this.device} and first device ${firstDevice}`);
+        console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} and first device ${firstDevice}`);
         return true;
       } else {
-        console.log(`player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
+        console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
         return false;
       }
     } else {
-      console.log(`player ${firstPlayer} is not the first player`);
+      console.log(`${this.app.name} player ${this.player.id} != ${firstPlayer} so not the first player`);
       return false;
     }
   }
@@ -435,7 +435,7 @@ export class App {
     // Static schedule — the key is the tick type passed to runTick.
     // Runtime state (type, timerId, targetTs, lastRunBoundary) is injected below.
     this.tickConfigs = {
-      tick:     { period: 20 * 1000,           phase: 0 }, // DEBUG turn of ticks
+      tick:     { period: this.settings.tickPeriod ?? 20 * 1000, phase: 0 }, // DEBUG turn of ticks
       tickhour: { period: 60 * 60 * 1000,      phase: 5 * 60 * 1000  }, // 5 mins into the hour
       tickday:  { period: 24 * 60 * 60 * 1000, phase: 10 * 60 * 1000 }, // 10 mins after midnight
     };

@@ -202,7 +202,7 @@ If you get stuck, try reloading the browser, or type: [goto bob] to teleport to 
       admin: 1,
       info: 'Randomly roams around',
       code: `##tick:runsub doit;
-##doit: if $actor's steps > 3 then delme else moveme;
+##doit: if $actor's steps > 4 then delme else moveme;
 ##moveme: find $loc, random doorway;go $found_id;
 ##delme: say 'bye', "[$actor] dissapears in a puff of logic";delete $actor;`,
     }

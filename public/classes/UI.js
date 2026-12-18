@@ -78,14 +78,14 @@ export class UI {
     if (!context.to){
       // its not to anyone so check the location
       if (context.loc != this.app.player.loc) {
-        console.log(`${this.app.name} --- msg not in same loc and not to anyone. to:`, context.to, context.msg.slice(0, 30));
+        // console.log(`${this.app.name} --- msg not in same loc and not to anyone. to:`, context.to, context.msg.slice(0, 30));
         return;
       }
       // we show msg
     } else {
       // its to someone
       if (!['all', 'loc', this.app.player.id].includes(context.to)) {
-        console.log(`${this.app.name} --- msg not for all/loc or this player. to:`, context.to, context.msg.slice(0, 30));
+        // console.log(`${this.app.name} --- msg not for all/loc or this player. to:`, context.to, context.msg.slice(0, 30));
         return;
       }
     }

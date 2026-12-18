@@ -11,7 +11,11 @@ export class Context {
     // expand the context into this object eg: this.ts = context.ts;
     Object.assign(this, context);
     this.app = app;
-    this.prepRandom(this.ts);
+    let actorHash = 0;
+    for (const ch of String(this.actor || '')) {
+      actorHash = (actorHash * 31 + ch.charCodeAt(0)) >>> 0;
+    }
+    this.prepRandom(((this.ts >>> 0) ^ actorHash) >>> 0);
     this.cowmands = new Cowmands(this.app, this);
   }
 
@@ -69,6 +73,7 @@ export class Context {
         code = await this.app.db.findCommand(this);
       };
     }
+    if (!code) return;
     // look for 'same as push'
     const matches = code.match(/same\s+as\s+(\w+)\s*;/);
     if (matches) {
