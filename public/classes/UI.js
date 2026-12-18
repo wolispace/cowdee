@@ -108,7 +108,7 @@ export class UI {
           this.topView = context.msg;
         }
       }
-      console.log(`${this.app.name} --- addMsg node: `, context.msg);
+      console.log(`${this.app.name} --- addMsg node: `, context.msg.slice(0, 100));
       return context.msg;
     }
 

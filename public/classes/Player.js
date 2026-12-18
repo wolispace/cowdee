@@ -197,13 +197,14 @@ export class Player {
 
   /**
    * Takes a name like 'player-bob-_2' and make a new object, returning the new object id
-   * This could be a new plater or a new bot
+   * This could be a new player or a new bot
    * @param {string} name 
    * @returns {string}
    */
   async newPlayer(context) {
-    // split name on _. eg 'player-bob-_2' or 'bunny-_5-_2'
+    // split name on - eg 'player-bob-_2-xyz' or 'bot-_5-_2-abc'
     const parts = context.actor.split('-');
+    console.log(`${this.app.name} ${this.app.device} newPlayer last context ${this.app.lastContext} `, context);
 
     const newId = this.app.id.new();
     const obj = { 
@@ -234,6 +235,8 @@ export class Player {
         {class:'mouse', movehow:'scurries'},
         {class:'duck', movehow:'waddles'},
         {class:'pig', movehow:'stomps'},
+        {class:'fox', movehow:'skeaks'},
+        {class:'elephant', movehow:'grumbles'},
       ];
       const objtype = bottypes[context.random(bottypes.length)];
       obj.class = objtype.class;
@@ -247,7 +250,8 @@ export class Player {
     await this.app.db.save(obj);
 
     // if this browser has no current player it becomes this player
-    if (this.id === '' && ((this.name === obj.name) || (this.isBot && obj.bot === 1 && this.botTarget === parts[1]))) {
+    if (this.id === '' && parts[3] === this.app.device) {
+      console.log(`${this.app.name} new player ${obj.id} in ${obj.loc} on device ${this.app.device}`);
       this.id = obj.id;
       this.loc = obj.loc;
       this.app.name = obj.id;
@@ -335,9 +339,9 @@ export class Player {
       if (this.isBot) {
         const target = await this.app.db.getById(this.botTarget);
         params.loc = target.loc;
-        params.actor = `bunny-${target.id}-${params.loc}`;
+        params.actor = `bot-${target.id}-${params.loc}-${this.app.device}`;
       } else {
-        params.actor = `player-${this.name}-${params.loc}`;
+        params.actor = `player-${this.name}-${params.loc}-${this.app.device}`;
       }
     }
     await this.app.sendCommand(params);
