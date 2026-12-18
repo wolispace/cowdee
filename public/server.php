@@ -48,10 +48,11 @@ function handleInput($request)
         $ts = sprintf('%.0f', $cmd['ts']);
       }
 
+      $counter = $cmd['counter'] ?? ($request['counter'] ?? '');
       $actor = $cmd['actor'] ?? '';
       $contextData = [
-        'ts'      => $ts,
-        'counter' => $cmd['counter'] ?? ($request['counter'] ?? ''),
+        'ts'      => +$ts,
+        'counter' => getCounter($counter),
         'actor'   => $actor,
         'loc'     => $cmd['loc']     ?? '',
         'it'      => $cmd['it']      ?? '',
@@ -113,7 +114,7 @@ function handleInput($request)
     $publicDir = __DIR__;
     $classesDir = __DIR__ . '/classes';
 
-    $totalObjects = @file_get_contents(DB_DIR . '/' . ID_COUNTER_FILE);
+    $totalObjects = getCounter();
     $totalDbSize = getDirFilesSize($dbDir, true);
     $totalCodeSize = getDirFilesSize($publicDir, false) + getDirFilesSize($classesDir, false);
 
@@ -217,13 +218,12 @@ function handleInput($request)
   } else if (!empty($request['batch'])) {
     $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
     if (file_exists($counterFile)) {
-      $oldCounter = (int) file_get_contents($counterFile);
+      $oldCounter = getCounter();
       if (isset($request['counter']) && $request['counter'] > $oldCounter) {
-        // logIt("Incremented counter from {$oldCounter} to {$request['counter']}");
-        file_put_contents($counterFile, $request['counter']);
+        setCounter($request['counter']);
       }
     } else if (isset($request['counter'])) {
-      file_put_contents($counterFile, $request['counter'], LOCK_EX);
+      setCounter($request['counter']);
     }
 
     foreach ($request['batch'] as $filename => $data) {
@@ -244,24 +244,36 @@ function handleInput($request)
     if (empty($request['content'])) {
       outputJson(loadJson($file));
     } else {
-      $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
-      $oldCounter = file_exists($counterFile) ? (int) file_get_contents($counterFile) : 0;
+      $oldCounter = getCounter();
       if (isset($request['counter']) && $request['counter'] > $oldCounter) {
-        // logIt("Incremented counter from {$oldCounter} to {$request['counter']}");
-        file_put_contents($counterFile, $request['counter'], LOCK_EX);
+        setCounter($request['counter']);
       }
       saveJson($file, json_decode($request['content'], true));
       outputJson(['ok' => true]);
     }
   } else if (isset($request['lastContext'])) {
-    $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
-    $serverCounter = file_exists($counterFile) ? (int) file_get_contents($counterFile) : 1;
+    $serverCounter = getCounter();
     outputJson(['lastContext' => get_last_context(), 'counter' => $serverCounter]);
   } else {
-    $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
-    $serverCounter = file_exists($counterFile) ? (int) file_get_contents($counterFile) : 1;
+    $serverCounter = getCounter();
     outputJson(['counter' => $serverCounter, 'src' => $counterFile]);
   }
+}
+
+function getCounter($newCounter = 0) {
+  $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
+  $counter = file_exists($counterFile) ? (int) file_get_contents($counterFile) : 1;
+  if (counter < $newCounter) {
+    $counter = $newCounter;
+    setCounter($counter);
+  }
+  return $counter;
+}
+
+function setCounter($counter)
+{
+  $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
+  file_put_contents($counterFile, $counter, LOCK_EX);
 }
 
 /**

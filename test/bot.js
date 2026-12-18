@@ -45,6 +45,7 @@ async function runBotTest() {
       bot.player.isBot = true;
       bot.player.botTarget = '_9';
       await bot.start();
+      await bot.utils.sleep(2000);
       bots.push(bot);
     }
     await wolis.utils.sleep(2500);
