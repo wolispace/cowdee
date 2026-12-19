@@ -38,10 +38,11 @@ async function runBotTest() {
         await wolis.utils.sleep(300);
       }
     }
+    await wolis.db.saveToDisk();
 
     // Spawn 3 bots using Player.js bot flow (simulating localhost/?_9)
     for (let i = 1; i <= 3; i++) {
-      const bot = new App({ settings: { name: `_bot${i}`, noticks: true } });
+      const bot = new App({ settings: { name: `_bot${i}`, tickPeriod: 2000 } });
       bot.player.isBot = true;
       bot.player.botTarget = '_9';
       await bot.start();
@@ -65,12 +66,13 @@ async function runBotTest() {
       history[id].push(obj ? obj.loc : 'DELETED');
     }
 
-    // Wait for 6 auto-ticks (5 moves + 1 delete when steps > 4)
-    for (let tick = 1; tick <= 6; tick++) {
+    // wait for 7 dicks to pass
+    for (let tick = 1; tick <= 10; tick++) {
       await wolis.utils.sleep(2100);
+      console.log(`${wolis.name} run tick...`);
       for (const id of roamerIds) {
         const updated = await wolis.db.getById(id);
-        history[id].push(updated ? updated.loc : 'DELETED');
+        history[id].push(updated ? `loc:${updated.loc} step:${updated.steps}` : 'DELETED');
       }
     }
 
@@ -92,8 +94,6 @@ async function runBotTest() {
     }
   }
 
-  await initApp.tester.deleteTestContexts();
-  await initApp.tester.deleteTestLogs();
   process.exit(0);
 }
 

@@ -175,6 +175,7 @@ export class Utils {
    */
   addToMap(map, key, value) {
     if (!map.has(key)) map.set(key, []);
+    if (map.get(key).includes(value)) return;
     map.get(key).push(value);
   }
 

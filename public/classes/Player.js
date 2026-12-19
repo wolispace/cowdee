@@ -204,8 +204,6 @@ export class Player {
   async newPlayer(context) {
     // split name on - eg 'player-bob-_2-xyz' or 'bot-_5-_2-abc'
     const parts = context.actor.split('-');
-    console.log(`${this.app.name} ${this.app.device} newPlayer last context ${this.app.lastContext} `, context);
-
     const newId = this.app.id.new();
     const obj = { 
       id: newId,
@@ -272,6 +270,7 @@ export class Player {
    * @param {object} obj
    */
   async logon(obj) {
+    this.app.off = 0;
     this.id = obj.id;
     this.loc = obj.loc;
     this.name = obj.name;
@@ -293,6 +292,8 @@ export class Player {
   // Clear player and show welcome login dialog
   async logoff() {
     this.clear();
+    this.app.stopTickTimers();
+    this.app.off = 1;
     await this.welcome();
   }
 
@@ -416,7 +417,7 @@ export class Player {
    * Saves player persistent details (id, name, loc, history)
    */
   save() {
-    if (!this.id) return;
+    if (!this.id || this.bot) return;
     const data = {
       id: this.id,
       name: this.name,

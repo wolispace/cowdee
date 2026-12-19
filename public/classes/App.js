@@ -193,6 +193,7 @@ export class App {
    * @param {object} data 
    */
   async sendCommand(data) {
+    if (this?.off === 1) return;
     if (typeof data === 'string') {
       data = { cmd: data };
     }
@@ -593,7 +594,7 @@ export class App {
     if (this.window && document.visibilityState === 'hidden') return;
     const ids = await this.db.get(type, '__');
     if (!ids || ids.length === 0) return;
-    // preconsole.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
+    console.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
 
     for (const id of ids) {
       const obj = await this.db.get('id', id);

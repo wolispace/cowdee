@@ -29,6 +29,16 @@ function handleInput($request)
     refreshPlayer($request['pid']);
   }
 
+  if (isset($request['unpid'])) {
+    removePlayer($request['unpid']);
+    outputJson([
+      'status' => 'ok', 
+      'players' => getActivePlayers()
+    ]);
+    return;
+  }
+
+
   if (!empty($request['commands']) && is_array($request['commands'])) {
     // Batched commands — array of individual cmd payloads sent by the client queue
     $processed = 0;
@@ -256,14 +266,14 @@ function handleInput($request)
     outputJson(['lastContext' => get_last_context(), 'counter' => $serverCounter]);
   } else {
     $serverCounter = getCounter();
-    outputJson(['counter' => $serverCounter, 'src' => $counterFile]);
+    outputJson(['counter' => $serverCounter]);
   }
 }
 
 function getCounter($newCounter = 0) {
   $counterFile = DB_DIR . '/' . ID_COUNTER_FILE;
   $counter = file_exists($counterFile) ? (int) file_get_contents($counterFile) : 1;
-  if (counter < $newCounter) {
+  if ($counter < $newCounter) {
     $counter = $newCounter;
     setCounter($counter);
   }

@@ -809,7 +809,17 @@ export class Cowmands {
       await this.app.db.remove(target.id);
       const lm = new LookManager(this.app);
       const data = await lm.look({ ...this.context });
-      await this.app.ui.addMessage(data);      
+      await this.app.ui.addMessage(data);
+
+      if (this.app.player.id === target.id) {
+        const result = await this.app.io.fetchJson('server', {unpid: target.id});
+        if (result.players) {
+          this.app.updateActivePlayers(result.players);
+        }
+        console.log(`${this.app.name} unpid. activePlayers `, this.app.activePlayers);
+        await this.app.db.saveToDisk();
+        await this.app.player.logoff();
+      }     
 
     },
     // POINT use the Hint class to show a pinter and optional text

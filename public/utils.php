@@ -48,7 +48,7 @@ function get_new_contexts($lastContext)
       //logIt('kill old file ' . $file . ', ' . $ts . ' < ' . (time() - 3600) * 1000);
       continue;
     }
-    $data = json_decode(file_get_contents($file), true);
+    $data = json_decode(@file_get_contents($file), true);
     if (empty($data)) {
       print_r("Error reading context file {$file}");  
       continue;
@@ -97,6 +97,24 @@ function refreshPlayer($pid)
   if (empty($pid))
     return;
   file_put_contents(PLAYER_DIR . "/{$pid}.txt", time(), LOCK_EX);
+}
+
+/**
+ * Remove a player file
+ * @param string $pid
+ * @return void
+ */
+function removePlayer($playerid)
+{
+  $files = glob(PLAYER_DIR . '/*.txt');
+  if (!$files) return;
+  foreach ($files as $file) {
+    // logIt("unpid {$playerid} file {$file}");
+    if (strpos($file, $playerid) !== false) {
+      @unlink($file);
+      // logIt("kill player file {$file}");
+    }
+  }
 }
 
 /**
