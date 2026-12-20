@@ -453,8 +453,16 @@ export class App {
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'hidden') {
           this._lastHidden = Date.now();
+          await this.app.db.saveToDisk();
         } else if (document.visibilityState === 'visible') {
           await this.refreshTickTimers();
+        }
+      });
+      // must have db changes and be the first player before warning about unsaved
+      window.addEventListener('beforeunload', (e) => {
+        this.app.db.saveToDisk();
+        if (this.app.db.isDirty() && this.app.isFirstPlayer()) {
+          e.returnValue = 'Are you sure you want to close cow?';
         }
       });
       // Note: 'focus' intentionally omitted — visibilitychange covers tab-return.

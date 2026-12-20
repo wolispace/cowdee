@@ -506,6 +506,14 @@ export class DB {
   }
 
   /**
+   * Returns true if the db is dirty (not written to disk)
+   * @returns {boolean``}
+   */
+  isDirty() {
+    return Object.keys(this.dirty).length > 0;
+  }
+
+  /**
    * Save all dirty shards to disk only if you are the first player in the list of active players
    */
   async saveToDisk() {
@@ -519,9 +527,11 @@ export class DB {
         batch[filename] = data;
       }
     }
-    // console.log(`${this.app.name} TODO save batch`, batch);
+    this.app.ui.showLoading();
     await this.app.io.saveBatch(batch);
     this.dirty = {};
+    this.app.ui.hideLoading();
+
   }
 
   /**
