@@ -838,23 +838,30 @@ export class Cowmands {
       if (!obj.info) return;
       this.context.list = obj.info.split("\n");
       this.context.listpointer = 0;
+      this.context.listitem = this.context.list[this.context.listpointer];
     },
 
     save: async (rest) => {
       // parse target;
-      const obj = await this.app.db.findFirstInLoc(rest, this.context.actor);
+      let obj = await this.app.db.findFirstInLoc(rest, this.context.actor);
       if (!obj) {
         // make the object
-        obj.id = this.app.id.new();
-        obj.class = rest;
-        obj.creator = this.context.actor;
-        obj.owner = this.context.actor;
-        obj.color = 'slategrey';
-        await this.app.db.save(obj);        
-      };
+        obj = {
+          id: this.app.id.new(),
+          class: rest,
+          qty: 1,
+          loc: this.context.actor,
+          creator: this.context.actor,
+          owner: this.context.actor,
+          color: 'slategrey',
+          info: this.context.list ? this.context.list.join("\n") : '',
+        };
+        await this.app.db.save(obj);
+        return;
+      }
       const oldObj = { ...obj };
-      obj.info = this.context.list.join("\n");
-      this.app.db.save(obj, oldObj);
+      obj.info = this.context.list ? this.context.list.join("\n") : '';
+      await this.app.db.save(obj, oldObj);
     },
 
     loop: async (rest) => {
@@ -871,15 +878,16 @@ export class Cowmands {
           this.context.listpointer = 0;
         }
       } else if (rest.startsWith('paste')) {
-        const newline = rest.replace('paste ', '').trimQuotes();
-        this.context.listitem.push(newline);
-        this.context.listpointer = this.context.list.length;
+        const newline = await this.resolveValue(rest.replace(/^paste\s+/, ''));
+        if (!this.context.list) this.context.list = [];
+        this.context.list.push(newline);
+        this.context.listpointer = this.context.list.length - 1;
       } else if (rest === 'shift'){
         this.context.listitem = this.context.list.shift();
         this.context.listpointer = 0;
         return;
       } else if (rest.startsWith('cut')) {
-        const phrase = rest.replace('cut ', '').trimQuotes();
+        const phrase = await this.resolveValue(rest.replace(/^cut\s+/, ''));
         const newlist = [];
         this.context.listpointer = 0;
         for(const item of this.context.list) {
