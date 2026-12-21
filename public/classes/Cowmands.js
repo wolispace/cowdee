@@ -830,7 +830,67 @@ export class Cowmands {
       // let msg = match[2]?.trim();
       this.app.hint.pointAt(this.context.target, this.context.text);
     },
-      
+
+    // loads the obj.info from the sub-object
+    load: async (rest) => {
+      const obj = await this.app.db.findFirstInLoc(rest, this.context.actor);
+      if (!obj) return;
+      if (!obj.info) return;
+      this.context.list = obj.info.split("\n");
+      this.context.listpointer = 0;
+    },
+
+    save: async (rest) => {
+      // parse target;
+      const obj = await this.app.db.findFirstInLoc(rest, this.context.actor);
+      if (!obj) {
+        // make the object
+        obj.id = this.app.id.new();
+        obj.class = rest;
+        obj.creator = this.context.actor;
+        obj.owner = this.context.actor;
+        obj.color = 'slategrey';
+        await this.app.db.save(obj);        
+      };
+      const oldObj = { ...obj };
+      obj.info = this.context.list.join("\n");
+      this.app.db.save(obj, oldObj);
+    },
+
+    loop: async (rest) => {
+      // zero based array
+      if (this.app.utils.isNumber(rest)) {
+        this.context.listpointer = +rest;
+      } else if (rest === 'random') {
+        // use context.random to get the random item from the list
+        this.context.listpointer = this.context.random(this.context.list.length);
+        this.context.listitem = this.context.list[this.context.listpointer];
+      } else if (rest.startsWith('incr')) {
+        this.context.listpointer++;
+        if (this.context.listpointer >= this.context.list.length) {
+          this.context.listpointer = 0;
+        }
+      } else if (rest.startsWith('paste')) {
+        const newline = rest.replace('paste ', '').trimQuotes();
+        this.context.listitem.push(newline);
+        this.context.listpointer = this.context.list.length;
+      } else if (rest === 'shift'){
+        this.context.listitem = this.context.list.shift();
+        this.context.listpointer = 0;
+        return;
+      } else if (rest.startsWith('cut')) {
+        const phrase = rest.replace('cut ', '').trimQuotes();
+        const newlist = [];
+        this.context.listpointer = 0;
+        for(const item of this.context.list) {
+          if (item.includes(phrase)) continue;
+          newlist.push(item);
+        }
+        this.context.list = newlist;
+      }
+      this.context.listitem = this.context.list[this.context.listpointer];
+    },
+
     // FLUSH
     flush: () => {
       this.app.db.flush();

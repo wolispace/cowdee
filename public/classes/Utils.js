@@ -18,6 +18,15 @@ export class Utils {
   }
 
   /**
+   * Returns true if the value is 0, 1, 3.1415 etc.. but not 'random' or 'blue' or ''
+   * @param {string} value 
+   * @returns {boolean}
+   */
+  isNumber(value) {
+    return value.trim() !== '' && Number.isFinite(Number(value));
+  }
+
+  /**
    * Universal string encoder - safe for transport, JSON, HTML, cowscript commands, and DB.
    * Encodes special characters including quotes, newlines, semicolons, dollar signs, and hashes.
    * @param {string} str 

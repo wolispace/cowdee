@@ -168,6 +168,16 @@ export class DB {
     return found;
   }
 
+  /**
+   * Returns the first object found matching the name in the loc
+  * @param {string} name
+  * @param {string} loc
+  * @returns {object} 
+   */
+  async findFirstInLoc(name, loc) {
+    const ids = await this.findByNameInLoc(name, loc);
+    return ids ? await this.getById(ids[0]) : undefined;
+  }
 
   /**
  * Returns an array of object IDs in the location
