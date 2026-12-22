@@ -992,7 +992,7 @@ export class Cowmands {
       // only admins can set an object's admin value
       if (prop === 'admin' && !isAdmin) continue;
       let value = this.app.utils.decodeString(rawValue);
-      if (!['code', 'info'].includes(prop)) {
+      if (!['code', 'info'].includes(prop) || rawValue.startsWith('$')) {
         value = await this.resolveValue(value);
       } else {
         value = this.app.utils.trimQuotes(value);
