@@ -411,7 +411,36 @@ eg: type: [movehow me floats] or type: [movehow the mouse scurries]`,
     }, {      
       name: "point",
       info: `Point at something in your current location`,
-      code: `find $loc, random not me;\nsay 'point', "[$actor] points at [$found_id]";`
+      code: `get $target, $text in $loc;
+if $target eq '' then pointany else do_point;
+
+##pointany:
+get $target, $text;
+
+##do_point:
+if $text eq '' then simple_point else detailed_point;
+
+##simple_point:
+point $target;
+
+##detailed_point:
+point $target, $text;
+
+##old:
+get $target in $loc;
+if $target eq '' then findany else pointat;
+
+##pointat:
+point $target, This is a test;
+
+##findany
+get $target;
+runsub pointat;
+
+##end:
+
+# find $loc, random not me;
+say 'point', "[$actor] points at [$found_id]";`
     }, {      
       name: "hibernate",
       info: `Put all old players into deep sleep`,

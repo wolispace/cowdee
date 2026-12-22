@@ -1,11 +1,13 @@
 export class Hint {
-  constructor() {
+  constructor(app) {
+    this.app = app;
     this._arrow = null;
     this._bubble = null;
     this._dismiss = null;
   }
 
   _setup() {
+    if (!this.app.window) return;
     if (this._arrow) return;
 
     this._arrow = document.createElement('img');
@@ -28,6 +30,7 @@ export class Hint {
    * @param {string} msg     optional hint text
    */
   pointAt(targetId, msg = '') {
+    if (!this.app.window) return;
     this.hide();
     let el = document.querySelector(`[data-id="${targetId}"]`);
     if (!el) {

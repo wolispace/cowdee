@@ -895,6 +895,22 @@ export class Cowmands {
           newlist.push(item);
         }
         this.context.list = newlist;
+      } else if (rest.startsWith('call') || rest.startsWith('exec')) {
+        const block = rest.replace(/^(call|exec)\s*/, '');
+        for(const line of this.context.list) {
+          await this.app.sendCommand({
+            cmd: line,
+            actor: this.context.actor,
+            loc: this.context.loc,
+            saveHistory: false
+          });
+        }
+      } else if (rest.startsWith('runsub')) {
+        const block = rest.replace(/^runsub\s+/, '');
+        for(const line of this.context.list) {
+          this.context.listitem = line;
+          await this.context.runSub(block);
+        };  
       }
       this.context.listitem = this.context.list[this.context.listpointer];
     },

@@ -131,6 +131,31 @@ async function runListTest() {
         target: 'log',
         expected: 'line two\nline three\nfluffy dog',
       },
+      {
+        name: 'loop exec',
+        code: `if target of push then iwaspushed;
+        ##iwaspushed:
+        loop paste "say Let me make a mouse for you";
+        loop paste "create a small mouse";
+        loop paste "point at mouse";
+        save log;
+        loop exec;`,
+        target: '',
+        expected: '',
+      },
+      {
+        name: 'loop runsub',
+        code: `if target of push then iwaspushed;
+        ##iwaspushed:
+        loop paste "line one";
+        loop paste "line two";
+        save log;
+        loop runsub thinkit;
+        ##thinkit: say think "[$actor] thinks $listitem"`,
+        target: '',
+        expected: '',
+      },
+
     ];
 
     for (const test of tests) {

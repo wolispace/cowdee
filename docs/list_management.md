@@ -23,6 +23,8 @@ You can loop over the current context.list and perform actions:
 [x] loop paste "new line of text to add to the bottom";
 [x] loop shift; // removed the top line from the list and sets it on listitem, set listpointer = 0
 [x] loop cut "phrase"; // cuts all lines from context.list matching "phrase"
+[x] loop exec; (or call) // performs each line in sequence as if typed by the actor
+[x] loop runsub {blockname}; // runs the named block with listitem set for each line
 
 Increment the pointer
 

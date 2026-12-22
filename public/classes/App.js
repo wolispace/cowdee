@@ -53,7 +53,7 @@ export class App {
     this.id = new ID(this); // generate unique sequential ids
     this.player = new Player(this);
     this.markdown = new Markdown();
-    this.hint = new Hint();
+    this.hint = new Hint(this);
 
     this.app = this;
 
