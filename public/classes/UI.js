@@ -129,13 +129,54 @@ export class UI {
         info.scrollTop = 0;
         this.observeTextareaResize(div);
       } else {
-        div.innerHTML = context.msg;
         info.appendChild(div);
-        // auto-scroll bottom to newest content
-        // TODO: only scroll if the current scroll position is at the bottom before appending the content
-        info.scrollTop = info.scrollHeight;
+        await this.typeMessage(div, context.msg, info);
       }
       this.blinkTitle(1000);
+    }
+  }
+
+  /**
+   * Type out an HTML message one character at a time into targetDiv,
+   * using this.app.player.reading (ms per character) for timing.
+   */
+  async typeMessage(targetDiv, html, scrollContainer) {
+    const delay = this.app.player?.reading ?? 50;
+    if (delay <= 0) {
+      targetDiv.innerHTML = html;
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      return;
+    }
+
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+    const textNodes = [];
+
+    const cloneStructure = (source, dest, inSpan = false) => {
+      for (const child of source.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const emptyText = document.createTextNode('');
+          dest.appendChild(emptyText);
+          if (child.nodeValue) {
+            textNodes.push({ node: emptyText, text: child.nodeValue, inSpan });
+          }
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          const clonedEl = child.cloneNode(false);
+          dest.appendChild(clonedEl);
+          cloneStructure(child, clonedEl, inSpan || child.tagName === 'SPAN');
+        }
+      }
+    };
+
+    cloneStructure(temp, targetDiv);
+
+    for (const { node, text, inSpan } of textNodes) {
+      const charDelay = inSpan ? delay / 10 : delay;
+      for (const ch of text) {
+        node.nodeValue += ch;
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        await new Promise((resolve) => setTimeout(resolve, charDelay));
+      }
     }
   }
 

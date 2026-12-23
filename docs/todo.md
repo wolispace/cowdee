@@ -1,7 +1,8 @@
 # Issues to fix
-[x] last player closes browser before saveToDisk()
-
 
 # Features to add
+
+[ ] messages are typed one one character at a time to give a more interactive feel
+[ ] talk command
 [ ] truncate old history
-[ ] @list management in cowscript
+[x] @list management in cowscript

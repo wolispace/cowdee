@@ -7,6 +7,7 @@ export class Player {
   loc = '';
   it = '';
   editing = false;
+  reading = 50;
   history = [];
   remember = true;
   startingLocation = '_2';
