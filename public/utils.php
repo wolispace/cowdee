@@ -3,7 +3,7 @@
 // require_once "utils.php";
 define('APP_NAME', 'cowdee'); // name for cow
 define('APP_TITLE', 'COW - Distributed'); // long name for cow
-define('APP_VERSION', '1.1.18'); // the version
+define('APP_VERSION', '1.1.19'); // the version
 
 define('CONTEXT_DIR', '_contexts'); // folder for context files relative to public
 define('CONTEXT_EXT', '.json'); // file type for json
@@ -129,16 +129,17 @@ function getActivePlayers()
     return [];
   $players = [];
   foreach ($files as $file) {
-    $players[] = basename($file, '.txt');
     $mtime = @filemtime($file);
     if ($mtime === false) {
       continue;
     }
-    // if file is ? 20 seconds old, delete it as they are nolonger active
+    // if file is > ACTIVE_PLAYER_SECS old, delete it as they are no longer active
     if (time() - $mtime > ACTIVE_PLAYER_SECS) {
       @unlink($file);
       // logIt("kill player file {$file}");
+      continue;
     }
+    $players[] = basename($file, '.txt');
   }
   return $players;
 }

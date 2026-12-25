@@ -38,6 +38,14 @@ function handleInput($request)
     return;
   }
 
+  if (!empty($request['ping'])) {
+    outputJson([
+      'status' => 'ok',
+      'players' => getActivePlayers()
+    ]);
+    return;
+  }
+
 
   if (!empty($request['commands']) && is_array($request['commands'])) {
     // Batched commands — array of individual cmd payloads sent by the client queue

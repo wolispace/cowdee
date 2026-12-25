@@ -453,8 +453,10 @@ export class App {
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'hidden') {
           this._lastHidden = Date.now();
+          this.app.pingServer(true);
           await this.app.db.saveToDisk();
         } else if (document.visibilityState === 'visible') {
+          await this.app.pingServer(false);
           await this.refreshTickTimers();
         }
       });
@@ -588,6 +590,34 @@ export class App {
   }
 
   /**
+   * Pings server.php to refresh this player/device as active (or remove it when away)
+   * and updates activePlayers/uniquePlayers from the server's current list.
+   * @param {boolean} away
+   */
+  async pingServer(away = false) {
+    const pid = this.player?.getPid?.();
+    if (!pid) return;
+    const payload = away ? { unpid: pid } : { ping: true, pid };
+    try {
+      if (away && this.window && typeof navigator !== 'undefined' && navigator.sendBeacon) {
+        navigator.sendBeacon(this.serverUrl, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+        return;
+      }
+      const res = await fetch(this.serverUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result?.players) {
+        this.updateActivePlayers(result.players);
+      }
+    } catch (err) {
+      console.error(`${this.name} pingServer error:`, err);
+    }
+  }
+
+  /**
    * Executes a tick of given type: tick, tickhour, tickday
    * Each reacting object sends a command with the deterministic boundary ts as its own id,
    * making the server filename {boundary}{id}.json identical across all browsers.
@@ -596,10 +626,12 @@ export class App {
    */
   async runTick(type, boundaryTs) {
     if (!this.player?.id) return;
-    // since this browser is awake enough to tick, its location should be active even if the server is not aware of this just yet
-    this.activeLocations.add(this.player.loc);
     // Don't fire ticks while the tab is hidden — refreshTickTimers catches up on return
     if (this.window && document.visibilityState === 'hidden') return;
+    await this.pingServer(false);
+    if (!this.isFirstPlayer()) return;
+    // since this browser is awake enough to tick, its location should be active even if the server is not aware of this just yet
+    this.activeLocations.add(this.player.loc);
     const ids = await this.db.get(type, '__');
     if (!ids || ids.length === 0) return;
     console.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
