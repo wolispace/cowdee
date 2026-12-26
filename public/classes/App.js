@@ -276,11 +276,11 @@ export class App {
         console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} and first device ${firstDevice}`);
         return true;
       } else {
-        console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
+        // console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
         return false;
       }
     } else {
-      console.log(`${this.app.name} player ${this.player.id} != ${firstPlayer} so not the first player`);
+      // console.log(`${this.app.name} player ${this.player.id} != ${firstPlayer} so not the first player`);
       return false;
     }
   }
@@ -462,6 +462,8 @@ export class App {
       });
       // must have db changes and be the first player before warning about unsaved
       window.addEventListener('beforeunload', (e) => {
+        this.app.stopTickTimers();
+        this.app.pingServer(true);
         this.app.db.saveToDisk();
         if (this.app.db.isDirty() && this.app.isFirstPlayer()) {
           e.returnValue = 'Are you sure you want to close cow?';

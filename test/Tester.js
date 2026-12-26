@@ -28,6 +28,7 @@ export class Tester {
     console.log('removing files');
     await fetch('http://localhost/_emptyDB.php');
     await fetch('http://localhost/_emptyContexts.php');
+    await fetch('http://localhost/_emptyPlayers.php');
     if (typeof localStorage !== 'undefined') {
       try { localStorage.clear(); } catch (e) { }
     }

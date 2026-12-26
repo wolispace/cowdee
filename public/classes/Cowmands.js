@@ -812,13 +812,14 @@ export class Cowmands {
       await this.app.ui.addMessage(data);
 
       if (this.app.player.id === target.id) {
+        this.app.stopTickTimers();
         const result = await this.app.io.fetchJson('server', {unpid: target.id});
         if (result.players) {
           this.app.updateActivePlayers(result.players);
         }
         console.log(`${this.app.name} unpid. activePlayers `, this.app.activePlayers);
-        await this.app.db.saveToDisk();
         await this.app.player.logoff();
+        await this.app.db.saveToDisk();
       }     
 
     },

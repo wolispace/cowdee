@@ -376,7 +376,7 @@ export class LookManager {
     }
     // Ignore look/relook from other players while this player is reading/editing
     if (this.app.player.editing && context.actor !== this.app.player?.id) {
-      console.log(`%this.app.name} player is reading/editing`);
+      console.log(`${this.app.name} player is reading/editing so not going to look`);
       return;
     }
     if (context.actor === this.app.player?.id) {

@@ -6,14 +6,14 @@ async function runBotTest() {
   console.log('               COWDEE BOT ROAMER TEST                ');
   console.log('=====================================================\n');
 
-  const initApp = new App({ settings: { name: 'initApp', generate: true, max: 3 } });
+  const initApp = new App({ settings: { name: 'initApp', generate: true, max: 3, noticks: true } });
   initApp.tester = new Tester(initApp);
   await initApp.tester.deleteTestFiles();
   await initApp.tester.initObjects(initApp.settings.max);
   await initApp.db.saveToDisk();
   await initApp.utils.sleep(500);
 
-  const wolis = new App({ settings: { name: '_4', tickPeriod: 2000 } });
+  const wolis = new App({ settings: { name: '_4', tickPeriod: 2000, noticks: true } });
   await wolis.start();
   await wolis.utils.sleep(500);
 
@@ -42,7 +42,7 @@ async function runBotTest() {
 
     // Spawn 3 bots using Player.js bot flow (simulating localhost/?_9)
     for (let i = 1; i <= 3; i++) {
-      const bot = new App({ settings: { name: `_bot${i}`, tickPeriod: 2000 } });
+      const bot = new App({ settings: { name: `_bot${i}`, tickPeriod: 2000, noticks: true } });
       bot.player.isBot = true;
       bot.player.botTarget = '_9';
       await bot.start();
@@ -50,12 +50,17 @@ async function runBotTest() {
       bots.push(bot);
     }
     await wolis.utils.sleep(2500);
+    
+    wolis.settings.noticks = false;
+    wolis.initTickTimers(); 
 
     for (const bot of bots) {
       if (!bot.player.id) {
         throw new Error(`Bot ${bot.name} failed to get an ID`);
       }
       botIds.push(bot.player.id);
+      bot.settings.noticks = false;
+      bot.initTickTimers();
     }
 
     // Track the roamer objects as App.js auto-ticks every 2 seconds
@@ -66,10 +71,10 @@ async function runBotTest() {
       history[id].push(obj ? obj.loc : 'DELETED');
     }
 
-    // wait for 7 dicks to pass
+    // wait for 7 ticks to pass
     for (let tick = 1; tick <= 10; tick++) {
       await wolis.utils.sleep(2100);
-      console.log(`${wolis.name} run tick...`);
+      console.log(`${wolis.name} bot.js waited 2.1sec so wolis should have runTick()ed ...`);
       for (const id of roamerIds) {
         const updated = await wolis.db.getById(id);
         history[id].push(updated ? `loc:${updated.loc} step:${updated.steps}` : 'DELETED');
