@@ -486,6 +486,7 @@ export class Cowmands {
       obj.owner = this.context.actor;
       obj.color = 'white';
       await this.app.db.save(obj);
+      await this.app.db.saveToDisk();
       this.context.target = obj.id;
       this.context.it = obj.id;
       this.context.new_id = obj.id;

@@ -53,8 +53,8 @@ function get_new_contexts($lastContext)
       print_r("Error reading context file {$file}");  
       continue;
     }
-    $lastCounter = @file_get_contents(DB_DIR . '/' . ID_COUNTER_FILE);
-    if (empty($data['counter']) || $data['counter'] < $lastCounter) {
+    if (empty($data['counter'])) {
+      $lastCounter = @file_get_contents(DB_DIR . '/' . ID_COUNTER_FILE);
       $data['counter'] = $lastCounter;
     }
     $key = "{$data['ts']}{$data['actor']}";

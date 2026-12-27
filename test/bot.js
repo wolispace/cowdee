@@ -46,10 +46,12 @@ async function runBotTest() {
       bot.player.isBot = true;
       bot.player.botTarget = '_9';
       await bot.start();
-      await bot.utils.sleep(2000);
+      await bot.utils.sleep(2500);
+      await bot.db.saveToDisk();
       bots.push(bot);
     }
     await wolis.utils.sleep(2500);
+    geBots(wolis);
     
     wolis.settings.noticks = false;
     wolis.initTickTimers(); 
@@ -58,6 +60,7 @@ async function runBotTest() {
       if (!bot.player.id) {
         throw new Error(`Bot ${bot.name} failed to get an ID`);
       }
+      console.log(`# known awake bot ${bot.name} ${bot.player.id}`);
       botIds.push(bot.player.id);
       bot.settings.noticks = false;
       bot.initTickTimers();
@@ -65,16 +68,19 @@ async function runBotTest() {
 
     // Track the roamer objects as App.js auto-ticks every 2 seconds
     const roamerIds = [...(await wolis.db.get('materials', 'roamer') ?? [])];
+    console.log(`\nFound ${roamerIds.length} roamer objects: ${roamerIds.join(', ')}`);
     const history = Object.fromEntries(roamerIds.map(id => [id, []]));
     for (const id of roamerIds) {
       const obj = await wolis.db.getById(id);
       history[id].push(obj ? obj.loc : 'DELETED');
     }
+    geBots(wolis);
 
     // wait for 7 ticks to pass
     for (let tick = 1; tick <= 10; tick++) {
       await wolis.utils.sleep(2100);
-      console.log(`${wolis.name} bot.js waited 2.1sec so wolis should have runTick()ed ...`);
+     geBots(wolis);
+     console.log(`${wolis.name} bot.js waited 2.1sec wolis.bots`);
       for (const id of roamerIds) {
         const updated = await wolis.db.getById(id);
         history[id].push(updated ? `loc:${updated.loc} step:${updated.steps}` : 'DELETED');
@@ -92,6 +98,7 @@ async function runBotTest() {
     console.log('             ALL BOT TESTS PASSED!                   ');
     console.log('=====================================================\n');
   } finally {
+    geBots(wolis);
     await wolis.db.saveToDisk();
     wolis.sse.close();
     for (const bot of bots) {
@@ -100,6 +107,12 @@ async function runBotTest() {
   }
 
   process.exit(0);
+}
+
+function geBots(app) {
+  const bots = JSON.stringify(app.db.memory?.bot?.__?.__);
+  const roamers = JSON.stringify(app.db.memory?.materials?._R?.roamer);
+  console.log(`${app.name} ^^^ memory bot.__.__=${bots} materials._R.roamers=${roamers}`);
 }
 
 runBotTest().catch(err => {

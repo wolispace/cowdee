@@ -247,6 +247,7 @@ export class Player {
     }
 
     await this.app.db.save(obj);
+    await this.app.db.saveToDisk();
 
     // if this browser has no current player it becomes this player
     if (this.id === '' && parts[3] === this.app.device) {

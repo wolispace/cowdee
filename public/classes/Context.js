@@ -168,7 +168,7 @@ export class Context {
         return;
       }
     }
-    console.log(`${this.app.name} -- executeCowmand [${statement}]`);
+    console.log(`${this.app.name} -- actor ${this.key()} executeCowmand [${statement}] in ${this.loc}`);
     const trimmed = statement.trim();
     if (!trimmed) return;
 

@@ -240,7 +240,7 @@ export class App {
       this.utils.addToMap(this.uniquePlayers, bits[0], bits[2]);
     }
     this.ui.setTitleCount(this.activePlayers.size);
-    console.log(`${this.app.name} uniquePlayers`, this.uniquePlayers);
+    console.log(`${this.app.name} uniquePlayers`, this.activePlayers);
   }
 
   async listPlayers() {
@@ -276,11 +276,11 @@ export class App {
         console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} and first device ${firstDevice}`);
         return true;
       } else {
-        // console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
+        console.log(`${this.app.name} player ${firstPlayer} is first player ${this.device} but NOT first device ${firstDevice}`);
         return false;
       }
     } else {
-      // console.log(`${this.app.name} player ${this.player.id} != ${firstPlayer} so not the first player`);
+      console.log(`${this.app.name} player ${this.player.id} != ${firstPlayer} so not the first player`);
       return false;
     }
   }
@@ -627,26 +627,27 @@ export class App {
    * @param {number} boundaryTs  - the tick boundary timestamp (same in every browser)
    */
   async runTick(type, boundaryTs) {
-    if (!this.player?.id) return;
+    if (!this.player?.id) { console.log(`${this.name} !!! runTick no this.player.id`); return; }
     // Don't fire ticks while the tab is hidden — refreshTickTimers catches up on return
-    if (this.window && document.visibilityState === 'hidden') return;
+    if (this.window && document.visibilityState === 'hidden') { console.log(`${this.name} !!! runTick tab hidden`); return; };
     await this.pingServer(false);
-    if (!this.isFirstPlayer()) return;
+    if (!this.isFirstPlayer()) { console.log(`${this.name} !!! runTick not first player`); return; };
     // since this browser is awake enough to tick, its location should be active even if the server is not aware of this just yet
     this.activeLocations.add(this.player.loc);
     const ids = await this.db.get(type, '__');
-    if (!ids || ids.length === 0) return;
+    if (!ids || ids.length === 0) { console.log(`${this.name} !!! runTick no objects tick`); return; };
     console.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
 
     for (const id of ids) {
       const obj = await this.db.get('id', id);
-      if (!obj || obj.off == 1) continue;
+      if (!obj || obj.off == 1) { console.log(`${this.name} !!! runTick obj ${obj.id} is OFF`); continue};
       if (obj.class === 'material') {
         const withMat = await this.db.get('materials', obj.name.toLowerCase()) ?? [];
         for (const targetId of withMat) {
           const targetObj = await this.db.get('id', targetId);
-          if (!targetObj || targetObj.off == 1) continue;
-          if (!this.activeLocations.has(targetObj.loc)) continue;
+          if (!targetObj || targetObj.off == 1) { console.log(`${this.name} !!! runTick obj ${obj.id} is OFF`); continue};
+          if (!this.activeLocations.has(targetObj.loc)) { console.log(`${this.name} !!! runTick obj ${obj.id} not in active locs`); continue};
+          console.log(`${this.name} ___ RunTick sendCommand ${boundaryTs}, actor: ${targetId} in ${targetObj.loc}`);
           await this.sendCommand({
             ts: boundaryTs,
             actor: targetId,
@@ -657,7 +658,7 @@ export class App {
         }
       } else {
         // only tick in locations with active players
-        if (!this.activeLocations.has(obj.loc)) continue;
+        if (!this.activeLocations.has(obj.loc)) { console.log(`${this.name} !!! runTick obj ${obj.id} is not in active locs`); continue};;
         const code = await this.db.getCode(id);
         if (!code) continue;
         await this.sendCommand({
