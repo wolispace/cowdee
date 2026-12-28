@@ -59,7 +59,7 @@ export class App {
 
     // a unique ID for this login
     this.device = this.id.encodeInt(this.utils.random(999999));
-    console.log(`${this.name} device id: ${this.device}`);
+    // console.log(`${this.name} device id: ${this.device}`);
 
     // ui elements with click commands will execute these:
     this.clickCmds = {
@@ -182,7 +182,7 @@ export class App {
     if (commands.includes('.')) {
       this.player.cmdStack = commands.split('.');
       cmd = this.player.cmdStack.shift();
-      console.log(`${this.name} player stack`, this.player.cmdStack);
+      // console.log(`${this.name} player stack`, this.player.cmdStack);
     }
     await this.sendCommand(cmd.trim());
     
@@ -554,12 +554,12 @@ export class App {
   async refreshTickTimers() {
     if (this._refreshingTicks) return;
     this._refreshingTicks = true;
-    console.log(`${this.name} Refreshing tick timers, send blank cmd and relook player...`);
+    // console.log(`${this.name} Refreshing tick timers, send blank cmd and relook player...`);
     await this.sendCommand('');
     const elapsed = Date.now() - (this._lastHidden ?? Date.now());
     if (elapsed > 60_000) {
       // Away long enough that memory may be stale — save pending writes then re-read fresh
-      console.log(`${this.name} tab was hidden for ${Math.round(elapsed / 1000)}s, flushing memory...`);
+      // console.log(`${this.name} tab was hidden for ${Math.round(elapsed / 1000)}s, flushing memory...`);
       await this.db.flush();
     }
     if (!this.tickTimersInitialized || !this.tickConfigs) return;
@@ -627,27 +627,48 @@ export class App {
    * @param {number} boundaryTs  - the tick boundary timestamp (same in every browser)
    */
   async runTick(type, boundaryTs) {
-    if (!this.player?.id) { console.log(`${this.name} !!! runTick no this.player.id`); return; }
+    if (!this.player?.id) { 
+      // console.log(`${this.name} !!! runTick no this.player.id`); 
+      return; 
+    }
     // Don't fire ticks while the tab is hidden — refreshTickTimers catches up on return
-    if (this.window && document.visibilityState === 'hidden') { console.log(`${this.name} !!! runTick tab hidden`); return; };
+    if (this.window && document.visibilityState === 'hidden') { 
+      // console.log(`${this.name} !!! runTick tab hidden`); 
+      return; 
+    };
     await this.pingServer(false);
-    if (!this.isFirstPlayer()) { console.log(`${this.name} !!! runTick not first player`); return; };
+    if (!this.isFirstPlayer()) { 
+      // console.log(`${this.name} !!! runTick not first player`); 
+      return; 
+    };
     // since this browser is awake enough to tick, its location should be active even if the server is not aware of this just yet
     this.activeLocations.add(this.player.loc);
     const ids = await this.db.get(type, '__');
-    if (!ids || ids.length === 0) { console.log(`${this.name} !!! runTick no objects tick`); return; };
-    console.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
+    if (!ids || ids.length === 0) { 
+      // console.log(`${this.name} !!! runTick no objects tick`); 
+      return; 
+    };
+    // console.log(`${this.name} runTick ${type} ids:`, ids, 'activeLocations', this.activeLocations);
 
     for (const id of ids) {
       const obj = await this.db.get('id', id);
-      if (!obj || obj.off == 1) { console.log(`${this.name} !!! runTick obj ${obj.id} is OFF`); continue};
+      if (!obj || obj.off == 1) { 
+        // console.log(`${this.name} !!! runTick obj doesnt exist or is OFF`); 
+        continue;
+      };
       if (obj.class === 'material') {
         const withMat = await this.db.get('materials', obj.name.toLowerCase()) ?? [];
         for (const targetId of withMat) {
           const targetObj = await this.db.get('id', targetId);
-          if (!targetObj || targetObj.off == 1) { console.log(`${this.name} !!! runTick obj ${obj.id} is OFF`); continue};
-          if (!this.activeLocations.has(targetObj.loc)) { console.log(`${this.name} !!! runTick obj ${obj.id} not in active locs`); continue};
-          console.log(`${this.name} ___ RunTick sendCommand ${boundaryTs}, actor: ${targetId} in ${targetObj.loc}`);
+          if (!targetObj || targetObj.off == 1) { 
+            // console.log(`${this.name} !!! runTick obj ${obj.id} is OFF`); 
+            continue;
+          };
+          if (!this.activeLocations.has(targetObj.loc)) { 
+            // console.log(`${this.name} !!! runTick obj ${obj.id} not in active locs`); 
+            continue;
+          };
+          // console.log(`${this.name} ___ RunTick sendCommand ${boundaryTs}, actor: ${targetId} in ${targetObj.loc}`);
           await this.sendCommand({
             ts: boundaryTs,
             actor: targetId,
@@ -658,7 +679,10 @@ export class App {
         }
       } else {
         // only tick in locations with active players
-        if (!this.activeLocations.has(obj.loc)) { console.log(`${this.name} !!! runTick obj ${obj.id} is not in active locs`); continue};;
+        if (!this.activeLocations.has(obj.loc)) { 
+          // console.log(`${this.name} !!! runTick obj ${obj.id} is not in active locs`); 
+          continue;
+        };
         const code = await this.db.getCode(id);
         if (!code) continue;
         await this.sendCommand({
