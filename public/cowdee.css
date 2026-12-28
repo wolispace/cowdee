@@ -21,6 +21,10 @@ body {
   overscroll-behavior: none;
 }
 
+h2 {
+  margin: 0 0 .5rem 0;
+}
+
 p {
   margin: 0 0 .5rem 0;
 }
@@ -401,7 +405,7 @@ menu {
 
 .info {
   position: relative;
-  padding: 1rem 2rem 1rem .5rem;
+  padding: .5rem 2rem 1rem .5rem;
   border: 3px solid black;
   border-radius: .5rem;
   box-shadow: 0 0 1rem black;

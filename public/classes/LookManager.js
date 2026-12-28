@@ -21,7 +21,7 @@ export class LookManager {
    */
   async list(context) {
     this.info = null;
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     const loc = await this.app.db.getById(this.context.loc);
     if (this.context.found) {
@@ -60,7 +60,7 @@ export class LookManager {
    * @param {Context} context 
    */
   async colorpicker(context) {
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     if (this.context.ntarget === 'it') {
@@ -94,7 +94,7 @@ export class LookManager {
  * @param {Context} context 
  */
   async examine(context) {
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     const obj = await this.app.db.getById(context.target);
@@ -103,6 +103,7 @@ export class LookManager {
     if (!html) {
       html = this.defaultMsg(obj);
     };
+    html = `## ${this.app.utils.sentenceCase(obj.longname)}\n${html}`;
     html = this.app.markdown.render(html);
     html = this.app.ui.makeClickLinks(html);
     const stats = await this.addStats('', obj);
@@ -120,7 +121,7 @@ export class LookManager {
    * @returns {object}
    */
   async read(context) {
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     const obj = await this.app.db.getById(this.context.target);
@@ -151,6 +152,7 @@ export class LookManager {
       }
     }
     html += this.readFooter(obj);
+    html = `## ${this.app.utils.sentenceCase(obj.longname)}\n${html}`;
     html = this.app.markdown.render(html); 
     html = this.app.ui.makeClickLinks(html);
     this.info = this.wrapInfo(html);
@@ -235,7 +237,7 @@ export class LookManager {
  */
   async about(context) {
     // show info about cow using server.php?stats=1
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     const html = await this.aboutText();
@@ -270,7 +272,7 @@ export class LookManager {
 * @param {Context} context 
 */
   async code(context) {
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     const actor = await this.app.db.getById(this.app.player.id);
@@ -307,7 +309,7 @@ export class LookManager {
    * @param {Context} context 
    */
   async edit(context) {
-    this.app.player.editing = true;
+    if (context.actor === this.app.player.id) this.app.player.editing = true;
     this.context = context;
     this.sentences = [];
     const actor = await this.app.db.getById(this.app.player.id);
@@ -350,6 +352,7 @@ export class LookManager {
     return `<form class='info'>
       <input type="hidden" name="type" value="${type}">
       <input type="hidden" name="id" value="${obj.id}">
+      <h2>${this.app.utils.sentenceCase(obj.longname)}</h2>
       <div class="editcols">
         <div class="left">
           <textarea class="infoinput testarea_${type}" name="val" placeholder="What players see when they read this"${sizeStyle}>${value}</textarea>

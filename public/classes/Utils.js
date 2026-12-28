@@ -79,6 +79,14 @@ export class Utils {
     return msg.substring(1, msg.length - 1);
   }
 
+  /**
+   * Returns the string with first letters uppercased
+   * @param {string} string
+   * @return {string} 
+   */
+  sentenceCase(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
 
   /**
    * Removes all new line and blanks from the end of a string
