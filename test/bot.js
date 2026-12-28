@@ -41,16 +41,16 @@ async function runBotTest() {
     await wolis.db.saveToDisk();
 
     // Spawn 3 bots using Player.js bot flow (simulating localhost/?_9)
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 15; i++) {
       const bot = new App({ settings: { name: `_bot${i}`, tickPeriod: 2000, noticks: true } });
       bot.player.isBot = true;
       bot.player.botTarget = '_9';
       await bot.start();
-      await bot.utils.sleep(2500);
+      await bot.utils.sleep(1000);
       await bot.db.saveToDisk();
       bots.push(bot);
     }
-    await wolis.utils.sleep(2500);
+    await wolis.utils.sleep(1000);
     geBots(wolis);
     
     wolis.settings.noticks = false;
