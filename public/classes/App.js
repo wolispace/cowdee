@@ -361,7 +361,9 @@ export class App {
         data.cmd = 'look';
       } else if (data.val.startsWith('json:')) {
         // parse json, loop through objects, save() them
-        const objects = JSON.parse(data.val.substring(5));
+        let json = data.val.substring(5);
+        json = json.replaceAll("\n", '');
+        const objects = JSON.parse(json);
         for(const obj of objects) {
           obj.id = this.id.new();
           obj.loc = obj.loc ?? this.player.loc;

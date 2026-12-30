@@ -315,7 +315,7 @@ export class Cowmands {
       delete this.context.to;
       await this.app.ui.addMessage(this.context);
     },
-    // CALL - executes the command as if the calling object had typed it and sendCommand()
+    // CALL - exec/perform/ executes the command as if the calling object had typed it and sendCommand()
     call: async(rest) => {
       // Step 1: Try matching 2 parameters (command + delay) 
       // e.g. "go north", 10 
@@ -328,7 +328,8 @@ export class Cowmands {
         // e.g. "create a cat" 
         match = rest.match(/^['"](.*)['"]$/i); 
         if (!match) return; // Invalid syntax / no match 
-        this.context.newCmd = match[1]; 
+        const newCmd = await this.resolveValue(match[1].trim());
+        this.context.newCmd = newCmd; 
         this.context.tickDelay = '0'; // Default to immediate execution 
       }
       // now send a new command with this actor
@@ -340,6 +341,11 @@ export class Cowmands {
       });
 
     },
+
+    pause: async (rest) => {
+      this.app.utils.sleep(+rest);
+    },
+
     // MSG - advanced say where we can control the location and who gets to see the msg
     msg: async (rest) => {
       // params to extract: 
@@ -824,12 +830,8 @@ export class Cowmands {
       }     
 
     },
-    // POINT use the Hint class to show a pinter and optional text
+    // POINT use the Hint class to show a pointer and optional text
     point: async (rest) => {
-      // const match = rest.match(/^(\S+)(?:\s*,\s*(.+))?$/);
-      // if (!match) return;
-      // let targetId = await this.resolveValue(match[1].trim()); 
-      // let msg = match[2]?.trim();
       this.app.hint.pointAt(this.context.target, this.context.text);
     },
 
@@ -910,8 +912,15 @@ export class Cowmands {
       } else if (rest.startsWith('runsub')) {
         const block = rest.replace(/^runsub\s+/, '');
         for(const line of this.context.list) {
-          this.context.listitem = line;
-          await this.context.runSub(block);
+          if (line.trim() === 'pause') {
+            await this.app.utils.sleep(3000);
+            console.log(`${this.app.name} pausing in loop`);
+          } else {
+            this.context.listitem = line;
+            await this.context.runSub(block);
+            await this.app.utils.sleep(2000);
+            console.log(`${this.app.name} paused after a valid runsub`);
+          }
         };  
       }
       this.context.listitem = this.context.list[this.context.listpointer];
