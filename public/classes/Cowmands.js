@@ -900,28 +900,63 @@ export class Cowmands {
         }
         this.context.list = newlist;
       } else if (rest.startsWith('call') || rest.startsWith('exec')) {
-        const block = rest.replace(/^(call|exec)\s*/, '');
-        for(const line of this.context.list) {
-          await this.app.sendCommand({
-            cmd: line,
-            actor: this.context.actor,
-            loc: this.context.loc,
-            saveHistory: false
-          });
+        const triggeredBy = this.context.originActor || this.context.triggerby || this.context.actor;
+        if (triggeredBy !== this.app.player.id) return;
+        const items = [...(this.context.list || [])];
+        const wasIdle = !this.app.player.cmdTimer && this.app.player.cmdStack.length === 0;
+        let pendingPause = 0;
+        for (const line of items) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          const pauseMs = this.app.player.parsePause(trimmed);
+          if (pauseMs !== null) {
+            pendingPause = pauseMs;
+          } else {
+            const itemDelay = pendingPause;
+            pendingPause = 0;
+            this.app.player.cmdStack.push({
+              delay: itemDelay,
+              fn: async () => {
+                await this.app.sendCommand({
+                  cmd: trimmed,
+                  actor: this.context.actor,
+                  loc: this.context.loc,
+                  saveHistory: false
+                });
+              }
+            });
+          }
+        }
+        if (wasIdle && this.app.player.cmdStack.length > 0) {
+          await this.app.player.runNextCmd();
         }
       } else if (rest.startsWith('runsub')) {
+        const triggeredBy = this.context.originActor || this.context.triggerby || this.context.actor;
+        if (triggeredBy !== this.app.player.id) return;
         const block = rest.replace(/^runsub\s+/, '');
-        for(const line of this.context.list) {
-          if (line.trim() === 'pause') {
-            await this.app.utils.sleep(3000);
-            console.log(`${this.app.name} pausing in loop`);
+        const items = [...(this.context.list || [])];
+        const wasIdle = !this.app.player.cmdTimer && this.app.player.cmdStack.length === 0;
+        let pendingPause = 0;
+        for (const line of items) {
+          const pauseMs = this.app.player.parsePause(line.trim());
+          if (pauseMs !== null) {
+            pendingPause = pauseMs;
           } else {
-            this.context.listitem = line;
-            await this.context.runSub(block);
-            await this.app.utils.sleep(2000);
-            console.log(`${this.app.name} paused after a valid runsub`);
+            const currentLine = line;
+            const itemDelay = pendingPause;
+            pendingPause = 2000;
+            this.app.player.cmdStack.push({
+              delay: itemDelay,
+              fn: async () => {
+                this.context.listitem = currentLine;
+                await this.context.runSub(block);
+              }
+            });
           }
-        };  
+        }
+        if (wasIdle && this.app.player.cmdStack.length > 0) {
+          await this.app.player.runNextCmd();
+        }
       }
       this.context.listitem = this.context.list[this.context.listpointer];
     },

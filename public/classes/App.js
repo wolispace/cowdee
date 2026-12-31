@@ -178,14 +178,14 @@ export class App {
    * @param {string} commands 
    */
   async sendCommands(commands) {
-    let cmd = commands;
-    if (commands.includes('.')) {
-      this.player.cmdStack = commands.split('.');
-      cmd = this.player.cmdStack.shift();
-      // console.log(`${this.name} player stack`, this.player.cmdStack);
+    if (!commands.includes('.')) {
+      await this.sendCommand(commands.trim());
+      return;
     }
-    await this.sendCommand(cmd.trim());
-    
+    const parts = commands.split('.').map((c) => c.trim()).filter(Boolean);
+    if (parts.length === 0) return;
+    this.player.cmdStack.push(...parts);
+    await this.player.runNextCmd();
   }
   /**
    * Sends one context to the server then processes all of the contexts it gets back (this being one of them)

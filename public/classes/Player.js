@@ -12,11 +12,75 @@ export class Player {
   remember = true;
   startingLocation = '_2';
   isBot = false;
-  cmdStack = []; // list of pending commands
+  cmdStack = []; // list of pending commands (strings or { cmd?, fn?, delay? })
+  cmdTimer = null; // active timeout for a paused command
+  _runningCmdFn = false; // prevents Context.process() from double-advancing during entry.fn()
 
   constructor(app) {
     this.app = app;
     this.checkBot();
+  }
+
+  /**
+   * Parse a "pause [ms]" command string. Returns delay in ms, or null if not a pause command.
+   * @param {string} cmd
+   * @returns {number|null}
+   */
+  parsePause(cmd) {
+    const match = cmd.match(/^pause(?:\s+(\d+))?$/i);
+    if (!match) return null;
+    return match[1] !== undefined ? parseInt(match[1], 10) : 3000;
+  }
+
+  /**
+   * Process the next item in cmdStack without blocking the app.
+   * Handles both string commands (including "pause <ms>") and timed { cmd, fn, delay } entries.
+   */
+  async runNextCmd() {
+    if (this.cmdTimer || this._runningCmdFn) return;
+    while (this.cmdStack.length > 0) {
+      const entry = this.cmdStack.shift();
+      if (typeof entry === 'string') {
+        const trimmed = entry.trim();
+        if (!trimmed) continue;
+        const pauseMs = this.parsePause(trimmed);
+        if (pauseMs !== null) {
+          this.cmdTimer = setTimeout(() => {
+            this.cmdTimer = null;
+            this.runNextCmd();
+          }, pauseMs);
+          return;
+        }
+        await this.app.sendCommand(trimmed);
+        return;
+      }
+      if (entry && typeof entry === 'object') {
+        const execute = async () => {
+          if (entry.fn) {
+            this._runningCmdFn = true;
+            try {
+              await entry.fn();
+            } finally {
+              this._runningCmdFn = false;
+            }
+            await this.runNextCmd();
+          } else if (entry.cmd) {
+            await this.app.sendCommand(entry.cmd);
+          } else {
+            await this.runNextCmd();
+          }
+        };
+        if (entry.delay && entry.delay > 0) {
+          this.cmdTimer = setTimeout(() => {
+            this.cmdTimer = null;
+            execute();
+          }, entry.delay);
+          return;
+        }
+        await execute();
+        return;
+      }
+    }
   }
 
 /**

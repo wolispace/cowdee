@@ -10,6 +10,7 @@ export class Context {
   constructor(app, context) {
     // expand the context into this object eg: this.ts = context.ts;
     Object.assign(this, context);
+    this.originActor = this.actor;
     this.app = app;
     let actorHash = 0;
     for (const ch of String(this.actor || '')) {
@@ -80,10 +81,9 @@ export class Context {
       code = await this.app.db.findCommand({firstword: matches[1]});
     }
     await this.runCodeFrom(code, runFrom);
-    // if the current player has remaining commands in their stack then shift off the next one and send it.
-    if (this.app.player.cmdStack.length > 0) {
-      const cmd = this.app.player.cmdStack.shift();
-      await this.app.sendCommand(cmd.trim());
+    // if the current player has remaining commands in their stack then run the next one (respecting any active pause timer).
+    if (this.actor === this.app.player.id && this.app.player.cmdStack.length > 0) {
+      await this.app.player.runNextCmd();
     }
 
   }
