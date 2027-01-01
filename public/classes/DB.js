@@ -803,19 +803,23 @@ export class DB {
     const triggered = await this.get('trigger', context.trigger);
     if (!triggered?.length) return;
     const inLoc = await this.findInLoc(context.loc);
-    if (!inLoc?.length) return;
     if (context.reactions++ >= this.maxReactions) return;
-
     const pattern = this.triggerPattern(context.trigger);
-
     for (const id of triggered) {
-      if (inLoc.includes(id)) {
+      if (!inLoc || inLoc.includes(id)) {
+        // cant react to a trigger sent from ourselves
+        if (id === context.actor) continue;
         const code = await this.getCode(id);
         for (const match of code.matchAll(pattern)) {
           if (match[1] === 'target' && context.target !== id) continue;
           if (match[1] === 'second' && context.second !== id) continue;
           context.triggerby = context.actor;
           context.actor = id;
+          // if a global trigger like shout then localise the reaction
+          if (!this.isId(context.loc)) {
+            const obj = await this.getById(id);
+            context.loc = obj.loc;
+          }
           await context.runCodeFrom(code, match[4]);
         }
       } else {

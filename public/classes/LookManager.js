@@ -349,13 +349,14 @@ export class LookManager {
       html += `<label class="infolabel">${key}</label>
       <input class="infoinput" type="text" name="${key}" value="${fieldVal}" placeholder="${value}" title="${value}" />`
     }
+    const placeholder = (type === 'code') ? 'Code to that runs when this object is interacted with' : 'What players see when they read this';
     return `<form class='info'>
       <input type="hidden" name="type" value="${type}">
       <input type="hidden" name="id" value="${obj.id}">
       <h2>${this.app.utils.sentenceCase(obj.longname)}</h2>
       <div class="editcols">
         <div class="left">
-          <textarea class="infoinput testarea_${type}" name="val" placeholder="What players see when they read this"${sizeStyle}>${value}</textarea>
+          <textarea class="infoinput testarea_${type}" name="val" placeholder="${placeholder}"${sizeStyle}>${value}</textarea>
           <div class="infogrid">${html}</div>
         </div>
         <div class="right">

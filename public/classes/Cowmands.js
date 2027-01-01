@@ -757,6 +757,7 @@ export class Cowmands {
       
       // build a message saying the actor left via the target and tell everyone there to relook
       this.context.msg = `[${this.context.actor}] ${moves.away} [${this.context.target}]`;
+      this.context.trigger = 'leaves';
       await this.app.ui.addMessage(this.context);
 
       // move actor into new location
@@ -778,6 +779,7 @@ export class Cowmands {
       // build a message saying the actor arrived in the new location via the target's link and tell everyone there to relook
       this.context.loc = obj.loc;
       this.context.msg = `[${this.context.actor}] ${moves.arrives} [${link.id}]`;
+      this.context.trigger = 'arrives';
       await this.app.ui.addMessage(this.context);
       data = await lm .look({ ...this.context });
       await this.app.ui.addMessage(data);
